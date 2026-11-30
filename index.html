@@ -169,11 +169,11 @@ const MC=[
   e:'Se zerar dentro do laço, a soma volta a 0 a cada volta e perde o acumulado. Zera **antes**, acumula dentro e imprime **depois**.'},
  {t:'som',q:'Qual linha acumula o valor do elemento na variável `soma`?',o:['soma = v[i];','soma == soma + v[i];','soma = soma + v[i];','soma = v + i;'],c:2,
   e:'`soma = soma + v[i];` (ou `soma += v[i];`) pega o que já tinha e soma o elemento atual. `soma = v[i]` apenas sobrescreve.'},
- {t:'som',q:'Com `int soma = 7;` e dois elementos, quanto dá `soma / 2` em C#?',o:['3.5','4','3','Dá erro'],c:2,
+ {t:'som',q:'Com `int soma = 7;`, quanto dá `soma / 2` em C#?',o:['3.5','4','3','Dá erro'],c:2,
   e:'Divisão entre dois `int` dá `int` e corta a parte decimal: 7 / 2 = 3. Para ter 3.5 a soma precisa ser `double`.'},
  {t:'mm',q:'Por que `maior` começa valendo `v[0]` e não `0`?',o:['Porque zero deixa o programa mais lento','Porque se todos os elementos forem negativos, nenhum seria maior que zero','Porque o C# não deixa começar com zero','Não faz diferença nenhuma'],c:1,
   e:'Com um vetor como `{ -5, -2, -9 }`, nenhum elemento é maior que 0 e o programa responderia 0, um valor que nem está no vetor. Começando por `v[0]` isso nunca acontece.'},
- {t:'mm',q:'No código de achar o maior, por que o laço começa em `i = 1`?',o:['Porque o índice 0 não existe','Porque a posição 0 já foi considerada ao fazer maior = v[0]','Porque o for não aceita começar em 0','Para o laço ter menos voltas e ser mais seguro contra erros'],c:1,
+ {t:'mm',q:'No código de achar o maior, por que o laço começa em `i = 1`?',o:['Porque o índice 0 não existe','Porque a posição 0 já foi considerada ao fazer maior = v[0]','Porque o for não aceita começar em 0','Porque o primeiro elemento de um vetor não pode ser comparado'],c:1,
   e:'A posição 0 já está em `maior`. Começar em 1 evita comparar o primeiro com ele mesmo.'},
  {t:'bus',q:'Na busca de um valor, com que valor a flag `achou` deve começar?',o:['true','false','0','null'],c:1,
   e:'Começa supondo que **não** achou (`false`). Se algum `v[i] == procurado` for verdadeiro, vira `true`.'},
@@ -215,11 +215,11 @@ const MC=[
 
 const OR=[
  {t:'som',q:'Monte o código que soma todos os elementos do vetor e imprime o resultado.',
-  l:['int[] v = { 10, 20, 30, 40 };','int soma = 0;','for (int i = 0; i < v.Length; i++)','{','    soma = soma + v[i];','}','Console.WriteLine(soma);']},
+  l:['int[] v = { 10, 20, 30, 40 };','int soma = 0;','for (int i = 0; i < v.Length; i++)','{','    soma = soma + v[i];','}','Console.WriteLine(soma);'],sw:[[0,1]]},
  {t:'mm',q:'Monte o código que acha o maior valor do vetor.',
   l:['int[] v = { 3, 9, 2, 7 };','int maior = v[0];','for (int i = 1; i < v.Length; i++)','{','    if (v[i] > maior)','        maior = v[i];','}','Console.WriteLine(maior);']},
  {t:'bus',q:'Monte o código que procura um valor no vetor usando uma flag.',
-  l:['int[] v = { 3, 9, 2, 7 };','int procurado = 2;','bool achou = false;','for (int i = 0; i < v.Length; i++)','{','    if (v[i] == procurado)','        achou = true;','}','Console.WriteLine(achou);']},
+  l:['int[] v = { 3, 9, 2, 7 };','int procurado = 2;','bool achou = false;','for (int i = 0; i < v.Length; i++)','{','    if (v[i] == procurado)','        achou = true;','}','Console.WriteLine(achou);'],sw:[[0,1,2]]},
  {t:'met',q:'Monte o método que recebe um vetor de `double` e devolve a média dos elementos.',
   l:['double Media(double[] v)','{','    double s = 0;','    for (int i = 0; i < v.Length; i++)','        s = s + v[i];','    return s / v.Length;','}']},
  {t:'per',q:'Monte o código que cria um vetor e imprime todos os elementos, um por linha.',
@@ -412,9 +412,14 @@ function showOR(q){
    <div class="build" id="build"></div><div class="pool" id="pool"></div><div id="fb"></div>`;
   renderOR(q);
 }
+function okAt(q,n){
+  const p=picked[n]; if(p.t===q.l[n])return true;
+  const g=(q.sw||[]).find(g=>g.includes(n));
+  return !!g && g.some(k=>q.l[k]===p.t);   // declarações do começo podem trocar de lugar
+}
 function renderOR(q,result){
   const b=$('build');
-  b.innerHTML=picked.length?picked.map((p,n)=>`<button class="slot ${result?(p.t===q.l[n]?'ok':'bad'):''}" data-n="${n}" ${result?'disabled':''}><span class="n">${n+1}</span><pre>${hl(p.t)}</pre></button>`).join(''):`<div class="empty">As linhas escolhidas aparecem aqui.</div>`;
+  b.innerHTML=picked.length?picked.map((p,n)=>`<button class="slot ${result?(okAt(q,n)?'ok':'bad'):''}" data-n="${n}" ${result?'disabled':''}><span class="n">${n+1}</span><pre>${hl(p.t)}</pre></button>`).join(''):`<div class="empty">As linhas escolhidas aparecem aqui.</div>`;
   $('pool').innerHTML=pool.map((p,n)=>`<button class="pick ${picked.includes(p)?'used':''}" data-n="${n}" ${result?'disabled':''}><pre>${hl(p.t)}</pre></button>`).join('');
   if(!result){
     b.onclick=e=>{const s=e.target.closest('.slot'); if(!s)return; picked.splice(+s.dataset.n,1); renderOR(q);};
@@ -425,14 +430,14 @@ function renderOR(q,result){
   }
 }
 function check(q){
-  const right=picked.every((p,n)=>p.t===q.l[n]);
+  const right=picked.every((p,n)=>okAt(q,n));
   answered=true; if(right)pts+=20;
   log.push({id:q.id,t:q.t,ok:right,w:20});
   renderOR(q,true);
   $('pts').textContent=pts+' pts';
   $('fb').innerHTML=right
    ?`<div class="fb ok"><b class="t">Isso! +20 pts</b>A ordem está certa. O vetor é lido do começo ao fim e cada linha faz o seu papel.</div>`
-   :`<div class="fb bad"><b class="t">A ordem não está certa</b>As linhas em vermelho ficaram na posição errada. Veja como deve funcionar:<pre>${hl(q.l.join('\n'))}</pre>${hintOR(q)}</div>`;
+   :`<div class="fb bad"><b class="t">A ordem não está certa</b>As linhas em vermelho ficaram na posição errada. Veja como deve funcionar:<pre>${hl(q.l.join('\n'))}</pre>${q.sw?'<p>As declarações do começo (antes do <code>for</code>) podem ficar em outra ordem, desde que venham antes do laço.</p>':''}${hintOR(q)}</div>`;
   foot(`<button class="btn ${right?'green':''}" id="next">${idx===Q.length-1?'Ver resultado':'Continuar'}</button>`);
   $('next').onclick=next;
   $('fb').scrollIntoView({block:'nearest'});
