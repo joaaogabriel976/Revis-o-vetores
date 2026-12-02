@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Revisão · Unidade II + Vetores em C#</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Roboto:wght@400;500;700&display=swap">
+<style>:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+/* Layout: coluna única de celular, cabeçalho fixo com cronômetro e pontos, cartão central, barra de ação fixa embaixo. */
+:root{
+  --bg:#eef1f9; --card:#ffffff; --fg:#14142b; --muted:#5d607c;
+  --navy:#1f2166; --navy-fg:#ffffff; --track:#5b5d9a; --title:#1f2166;
+  --gold:#f2b705; --gold-fg:#1b1b1b; --slow:#4b4d86; --slow-fg:#ffffff;
+  --tip-bg:#fdf6dd; --tip-bar:#f2b705;
+  --chip:#eceefa; --chip-fg:#1f2166; --line:#d9dcee; --teal:#1f9d8f; --teal-bg:#e3f4f1;
+  --ok:#1f9254; --ok-bg:#e6f5ec; --bad:#c8362f; --bad-bg:#fdeceb;
+  --code-bg:#1b1c2b; --code-fg:#e8e9f5; --code-kw:#f2b705; --code-cm:#8a8da8; --code-line:#2c2e44;
+  --btn:#1f2166; --btn-fg:#ffffff; --btn-off:#b9bad3;
+  --font:'Roboto',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1020; --card:#191a30; --fg:#eceef9; --muted:#a2a5c4; --title:#c9cbff;
+  --navy:#171852; --track:#44468a; --tip-bg:#2a2616; --chip:#26284a; --chip-fg:#c9cbff; --line:#34365c;
+  --teal:#4fd1c2; --teal-bg:#173a3a; --slow:#3a3c76;
+  --ok:#43c283; --ok-bg:#15301f; --bad:#ff7a72; --bad-bg:#3a1b1b;
+  --code-bg:#0a0b16; --code-line:#1f2036; --btn:#4a4de0; --btn-off:#3a3c66; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1020; --card:#191a30; --fg:#eceef9; --muted:#a2a5c4; --title:#c9cbff;
+  --navy:#171852; --track:#44468a; --tip-bg:#2a2616; --chip:#26284a; --chip-fg:#c9cbff; --line:#34365c;
+  --teal:#4fd1c2; --teal-bg:#173a3a; --slow:#3a3c76;
+  --ok:#43c283; --ok-bg:#15301f; --bad:#ff7a72; --bad-bg:#3a1b1b;
+  --code-bg:#0a0b16; --code-line:#1f2036; --btn:#4a4de0; --btn-off:#3a3c66; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:17px;line-height:1.5;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:30}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:var(--navy-fg)}
+header .gut{padding-block:14px 12px}
+.top{display:flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:18px;letter-spacing:.01em;flex:1;min-width:0}
+.pill{background:var(--gold);color:var(--gold-fg);font-weight:700;border-radius:999px;padding:4px 14px;font-size:16px;font-variant-numeric:tabular-nums}
+.pill.slow{background:var(--slow);color:var(--slow-fg)}
+.bar{height:9px;border-radius:9px;background:var(--track);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold);border-radius:9px;transition:width .3s}
+.sub{font-size:14px;opacity:.88;margin-top:8px}
+
+main{padding-block:18px 130px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border-radius:22px;padding:22px 20px;box-shadow:0 2px 10px rgba(20,20,60,.08)}
+.tags{display:flex;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;background:var(--chip);color:var(--chip-fg);font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:7px 16px}
+.tag.type{background:var(--teal-bg);color:var(--teal)}
+h1,h2{font-size:25px;line-height:1.25;margin:16px 0 10px;color:var(--title);text-wrap:balance}
+p{margin:0 0 12px}
+code{font-family:var(--mono);font-size:.86em;background:var(--chip);border-radius:7px;padding:2px 7px}
+h2 code{color:var(--title)}
+pre{font-family:var(--mono);font-size:14.5px;line-height:1.6;background:var(--code-bg);color:var(--code-fg);border-radius:18px;padding:18px 20px;margin:14px 0;overflow-x:auto;white-space:pre}
+.kw{color:var(--code-kw)} .cm{color:var(--code-cm)}
+.tip{background:var(--tip-bg);border-left:4px solid var(--tip-bar);border-radius:10px;padding:14px 18px;font-weight:500;margin-top:14px}
+ul.how{padding-left:20px;margin:8px 0 12px} ul.how li{margin-bottom:6px}
+
+.opts{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;min-height:56px}
+.opt:focus-visible,.btn:focus-visible,.slot:focus-visible,.pick:focus-visible,.mi:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt .l{flex:none;width:34px;height:34px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-weight:700;font-size:15px;color:var(--chip-fg)}
+.opt .tx{min-width:0;overflow-wrap:anywhere}
+.opt.mono .tx{font-family:var(--mono);font-size:15px}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)} .opt.ok .l{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)} .opt.bad .l{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{border-radius:12px;padding:16px 18px;margin-top:16px;border-left:5px solid}
+.fb.ok{background:var(--ok-bg);border-color:var(--ok)} .fb.bad{background:var(--bad-bg);border-color:var(--bad)}
+.fbh{display:flex;justify-content:space-between;gap:10px;font-size:18px;margin-bottom:4px}
+.fb b.t{display:block;font-size:18px;margin-bottom:4px}
+.gain{color:var(--ok);font-weight:700}
+.note{color:var(--muted);font-size:14.5px;margin-top:6px}
+.fb pre{margin:10px 0 4px;font-size:13.5px}
+.fb p{margin:6px 0 0}
+
+/* associar */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.mi{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 14px;min-height:72px;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.mi.code{font-family:var(--mono);font-size:14.5px}
+.mi .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--teal);color:#fff;font-family:var(--font);font-weight:700;font-size:14px;display:grid;place-items:center}
+.mi.sel{border-color:var(--gold);background:var(--tip-bg)}
+.mi.paired{border-color:var(--ok);background:var(--ok-bg)}
+.mi.bad{border-color:var(--bad);background:var(--bad-bg)}
+.mi:disabled{cursor:default}
+.mapl{margin:8px 0 0;padding:0;list-style:none}
+.mapl li{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px}
+
+/* montar */
+.build{background:var(--code-bg);border-radius:20px;padding:12px;margin:14px 0;display:flex;flex-direction:column;gap:10px;min-height:76px}
+.slot{display:flex;gap:12px;align-items:flex-start;background:var(--code-line);color:var(--code-fg);border:0;border-radius:12px;padding:12px 14px;font-family:var(--mono);font-size:13.5px;text-align:left;width:100%;cursor:pointer}
+.slot .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--gold);color:var(--gold-fg);font-family:var(--font);font-weight:700;display:grid;place-items:center;font-size:14px}
+.slot pre{background:none;margin:0;padding:0;font-size:inherit;line-height:1.5;border-radius:0;overflow-x:auto;min-width:0}
+.slot.ok{outline:2px solid var(--ok)} .slot.bad{outline:2px solid var(--bad)}
+.empty{color:var(--code-cm);font-size:14px;padding:12px 6px;font-style:italic}
+.pool{display:flex;flex-direction:column;gap:10px}
+.pick{background:var(--card);color:var(--fg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-family:var(--mono);font-size:13.5px;text-align:left;width:100%;cursor:pointer;overflow-x:auto}
+.pick pre{background:none;color:inherit;margin:0;padding:0;font-size:inherit;border-radius:0;overflow:visible}
+.pick.used{opacity:.25;pointer-events:none}
+.hint{color:var(--muted);font-size:14.5px;margin:10px 0 0;text-align:center;font-style:italic}
+
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:20;padding-top:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+footer .in{max-width:760px;margin:0 auto;display:flex;gap:12px}
+footer:has(.in:empty){display:none}
+.btn{flex:1;font:inherit;font-weight:700;font-size:18px;border:0;border-radius:18px;padding:18px;background:var(--btn);color:var(--btn-fg);cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--chip-fg);border:2px solid var(--line);flex:.8}
+.btn.green{background:var(--ok);color:#fff}
+.btn:disabled{background:var(--btn-off);color:#fff;cursor:not-allowed}
+
+.big{font-size:56px;font-weight:700;line-height:1;margin:10px 0 2px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 0}
+.stat{background:var(--chip);border-radius:12px;padding:8px 14px;font-size:14.5px}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.verdict{border-radius:14px;padding:16px 18px;margin:16px 0;font-weight:500}
+.verdict.go{background:var(--ok-bg);border-left:5px solid var(--ok)}
+.verdict.mid{background:var(--tip-bg);border-left:5px solid var(--tip-bar)}
+.verdict.low{background:var(--bad-bg);border-left:5px solid var(--bad)}
+.verdict b{display:block;font-size:19px;margin-bottom:4px}
+.topics{display:flex;flex-direction:column;gap:12px;margin:14px 0}
+.tp .row{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.tp .meter{height:9px;border-radius:9px;background:var(--chip);margin-top:5px;overflow:hidden}
+.tp .meter i{display:block;height:100%;border-radius:9px}
+.sched{margin:12px 0 0;padding-left:20px} .sched li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+@media (max-width:360px){.mgrid{gap:8px}.mi{padding:12px 10px}}
+</style>
+<style>
+.dm{margin-top:8px}
+.dmt{font-size:14px;letter-spacing:.07em;text-transform:uppercase;color:var(--teal);margin:22px 0 4px}
+.ctl input[type=text]{font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg)}
+pre,code,.mi.code,.slot,.pick,.opt.mono .tx{font-variant-ligatures:none}
+.trace{padding:12px 6px;margin:12px 0}
+.cl{display:block;padding:2px 12px;border-left:4px solid transparent;border-radius:4px;white-space:pre}
+.cl.on{background:rgba(242,183,5,.18);border-left-color:var(--gold)}
+.cells{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.cell{font:inherit;color:var(--fg);min-width:54px;text-align:center;border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--card);font-family:var(--mono);font-weight:500}
+.cell small{display:block;font-family:var(--font);font-size:12px;color:var(--muted)}
+.cell.on{border-color:var(--gold);background:var(--tip-bg)}
+.cell.ghostcell{border-style:dashed;border-color:var(--bad);color:var(--bad);opacity:.75}
+button.cell{cursor:pointer}
+.vars{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.vars .stat small{display:block;font-size:12px;color:var(--muted)}
+.outp{background:var(--code-bg);color:var(--code-fg);border-radius:12px;padding:10px 14px;font-family:var(--mono);margin-top:10px}
+.outp small{display:block;color:var(--code-cm);font-family:var(--font)}
+.ctl{display:flex;align-items:center;gap:10px;margin:12px 0}
+.ctl .btn{padding:12px;font-size:16px}
+.ctl label{display:flex;align-items:center;gap:6px;font-weight:500}
+.ctl input[type=number]{width:84px;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--fg)}
+.ctl input[type=range]{flex:1;min-width:0}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:inherit;font-weight:700;border:2px solid var(--line);background:var(--card);color:var(--chip-fg);border-radius:999px;padding:8px 14px;cursor:pointer}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.calcrow,.lrow{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.bdg{font-weight:700;border-radius:999px;padding:2px 12px;font-family:var(--mono)}
+.bdg.t{background:var(--ok-bg);color:var(--ok)} .bdg.f{background:var(--bad-bg);color:var(--bad)}
+</style></head><body>
+<header><div class="gut">
+  <div class="top"><span class="brand">REVISÃO · UNIDADE II + VETORES</span></div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="sub" id="sub">Prova de sexta (04/12)</div>
+</div></header>
+<main class="gut"><section class="card" id="card"></section></main>
+<footer class="gut"><div class="in" id="foot"></div></footer>
+<script>
+const DATA={"READ":[{"t":"cb","title":"C# básico: tipos e operações","b":[["p","C# diferencia maiúsculas de minúsculas: `Idade` e `idade` são variáveis diferentes."],["c","int idade = 20;          // número inteiro\ndouble nota = 7.5;       // número com casas decimais\nstring nome = \"Ana\";     // texto\nbool ok = true;          // verdadeiro ou falso"],["p","Dividir `int` por `int` dá `int`: a parte decimal some. O `%` devolve o resto da divisão."],["c","Console.WriteLine(7 / 2);      // 3\nConsole.WriteLine(10 % 3);     // 1\nConsole.WriteLine(\"Ana tem \" + 20);   // Ana tem 20\nConsole.WriteLine(\"5\" + 3);    // 53 (vira texto)"],["tip","`Console.ReadLine()` sempre devolve texto. Para usar como número: `int n = int.Parse(Console.ReadLine());`"]]},{"t":"ct","title":"Controle: if, else e laços","b":[["c","int n = 10;\nif (n > 5)\n{\n    Console.WriteLine(\"maior\");   // roda se for verdadeiro\n}\nelse\n{\n    Console.WriteLine(\"menor\");   // roda se for falso\n}"],["ul",["`=` atribui um valor.","`==` compara se é igual.","`!=` compara se é diferente.","`&&` exige as duas condições.","`||` exige pelo menos uma."]],["c","for (int i = 1; i \u003c= 3; i++)   // 1 2 3\n{\n    Console.WriteLine(i);\n}\n\nint j = 0;\nwhile (j \u003c 3)\n{\n    Console.WriteLine(j);   // 0 1 2\n    j++;                    // sem isto o laço nunca termina\n}"],["tip","Dentro do `if`, compare com `==`. Um `=` só é atribuição."]]},{"t":"mt","title":"Métodos","b":[["p","Todo método tem tipo de retorno, nome, parâmetros e (se não for `void`) um `return`:"],["c","int Dobro(int n)\n{\n    return n * 2;\n}\n\nint r = Dobro(5);   // 10"],["ul",["`int` antes do nome: o **tipo de retorno**.","`Dobro`: o **nome** do método.","`(int n)`: o **parâmetro**.","`return n * 2;`: o **valor devolvido**."]],["p","Um método `void` não devolve nada, então não pode ficar do lado direito de uma atribuição. Um método pode chamar outro."],["c","void Mostrar(int n) { Console.WriteLine(n + 1); }\nint Quadruplo(int n) { return Dobro(Dobro(n)); }   // Quadruplo(3) = 12"],["tip","Parâmetro é o nome na declaração. Argumento é o valor passado na chamada."]]},{"t":"por","title":"O problema de hoje","b":[["p","Na aula passada você fez o boletim de 5 alunos. Agora imagine a turma inteira: **40 alunos**."],["c","// como ficaria sem vetor...\ndouble nota1, nota2, nota3, nota4;\ndouble nota5, nota6, nota7, nota8;\n// ... e assim até nota40"],["p","São 40 variáveis para declarar, 40 para ler e 40 para somar. E se amanhã entrar um aluno novo, você mexe no programa inteiro."],["tip","Existe uma estrutura feita exatamente para isso: o vetor."]]},{"t":"por","title":"A ideia do vetor","b":[["p","Um **vetor** é uma variável que guarda **vários valores do mesmo tipo**, numerados por posição."],["c","notas →  [ 7.0 ][ 8.5 ][ 6.0 ][ 9.0 ]\n            0       1       2       3"],["p","Um nome só (`notas`) e cada valor acessado pelo seu número de posição, que se chama **índice**."],["tip","Um nome, muitos valores, e um laço que passa por todos."]]},{"t":"ind","title":"O índice começa em ZERO","b":[["p","Esta é a regra que mais derruba quem está começando. A primeira posição é a de número **0**, não 1."],["c","int[] idades = { 20, 35, 18, 42 };\n\nidades[0]  → 20   // o primeiro\nidades[1]  → 35\nidades[2]  → 18\nidades[3]  → 42   // o último"],["p","O vetor tem 4 elementos, mas o último índice é **3**."],["tip","Em um vetor de tamanho N, os índices vão de 0 até N menos 1."]]},{"t":"ind","title":"Criando e preenchendo um vetor","b":[["p","Há duas formas de criar um vetor:"],["c","int[] idades = { 20, 35, 18, 42 };   // já com valores\ndouble[] notas = new double[5];       // 5 posições vazias\n\nnotas[0] = 7.5;                       // preenche a posição 0\nnotas[1] = 8.0;"],["p","Com `new`, as posições nascem com um valor padrão: **0** em `int`, **0.0** em `double` e **false** em `bool`."],["tip","O tipo leva colchetes (`double[]`) e o tamanho vai entre colchetes depois do `new`."]]},{"t":"len","title":"Descobrindo o tamanho","b":[["p","Todo vetor sabe quantos elementos tem. Basta perguntar com `.Length`:"],["c","int[] v = { 7, 14, 21 };\nConsole.WriteLine(v.Length);   // 3"],["p","Repare: `Length` devolve a **quantidade** de elementos, e não o último índice."],["c","v.Length      → 3   // são 3 elementos\núltimo índice → 2   // porque começa em 0"],["tip","Length sem parênteses. Não é um método, é uma propriedade. O último elemento é `v[v.Length - 1]`."]]},{"t":"per","title":"O laço e o vetor","b":[["p","Aqui as duas ideias se encontram. O `for` serve exatamente para caminhar pelos índices:"],["c","int[] v = { 10, 20, 30 };\n\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    Console.WriteLine(v[i]);\n}"],["p","O `i` vale 0, depois 1, depois 2. E `v[i]` acompanha, entregando cada elemento."],["tip","Comece em 0 e vá enquanto i for MENOR que Length. Nunca menor ou igual."]]},{"t":"per","title":"Por que menor?","b":[["p","No laço, escreva `i \u003c v.Length` e nunca `i \u003c= v.Length`."],["c","int[] v = { 10, 20, 30 };   // Length = 3, índices 0, 1, 2\n\ni \u003c  v.Length  → i vale 0, 1, 2     // certo\ni \u003c= v.Length  → i vale 0, 1, 2, 3  // v[3] não existe: erro"],["tip","Com `\u003c=` o programa quebra com erro de índice fora do intervalo (IndexOutOfRangeException)."]]},{"t":"som","title":"Somando tudo","b":[["p","O acumulador que você já usou volta aqui, agora dentro do laço do vetor:"],["c","int[] v = { 10, 20, 30, 40 };\nint soma = 0;                  // zera ANTES\n\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    soma = soma + v[i];        // acumula\n}\n\nConsole.WriteLine(soma);       // 100"],["tip","Zerar antes do laço e imprimir depois. Dentro do laço fica só o acúmulo."]]},{"t":"som","title":"Calculando a média","b":[["p","A média é a soma dividida pela **quantidade** de elementos:"],["c","int[] v = { 10, 20, 30, 40 };\nint soma = 0;\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    soma = soma + v[i];\n}\ndouble media = (double)soma / v.Length;   // 25"],["p","Cuidado: dividir `int` por `int` corta as casas decimais (7 / 2 dá 3). Para ter 3.5, converta com `(double)` ou use uma soma `double`."],["tip","Média = soma / v.Length. Se os valores forem double, a soma também deve ser double."]]},{"t":"mm","title":"Achando o maior","b":[["p","A estratégia: suponha que o **primeiro** é o maior e depois confira os outros."],["c","int[] v = { 3, 9, 2, 7 };\nint maior = v[0];              // começa no primeiro\n\nfor (int i = 1; i \u003c v.Length; i++)\n{\n    if (v[i] > maior)\n    {\n        maior = v[i];\n    }\n}"],["p","Repare em dois detalhes: `maior` começa valendo `v[0]`, e o laço começa em `i = 1`, porque a posição 0 já foi considerada."],["tip","Nunca comece o maior com zero: se todos os valores forem negativos, o resultado sai errado."]]},{"t":"mm","title":"Achando o menor","b":[["p","O menor segue a mesma ideia. Só troca o sinal da comparação:"],["c","int[] v = { 8, 3, 5 };\nint menor = v[0];\n\nfor (int i = 1; i \u003c v.Length; i++)\n{\n    if (v[i] \u003c menor)\n    {\n        menor = v[i];\n    }\n}"],["tip","Maior usa `>`, menor usa `\u003c`. O resto do código é igual."]]},{"t":"bus","title":"Procurando um valor","b":[["p","Para saber se um valor está no vetor, percorra tudo marcando uma variável lógica:"],["c","int[] v = { 3, 9, 2, 7 };\nint procurado = 2;\nbool achou = false;            // começa supondo que não\n\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    if (v[i] == procurado)\n    {\n        achou = true;\n    }\n}"],["p","Essa variável que guarda sim ou não é chamada de **flag**, ou sinalizador."],["tip","Compare com dois sinais de igual. Um só é atribuição, e não comparação."]]},{"t":"bus","title":"Contando ocorrências","b":[["p","Em vez de uma flag, dá para usar um contador e saber quantas vezes o valor aparece:"],["c","int[] v = { 2, 5, 2, 2 };\nint cont = 0;\n\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    if (v[i] == 2)\n    {\n        cont = cont + 1;\n    }\n}\n\nConsole.WriteLine(cont);       // 3"],["tip","O contador também é zerado antes do laço e só cresce dentro do `if`."]]},{"t":"mv","title":"Passando o vetor inteiro","b":[["p","Um método pode receber um vetor como parâmetro. Basta declarar o tipo com colchetes:"],["c","int Somar(int[] v)\n{\n    int s = 0;\n    for (int i = 0; i \u003c v.Length; i++)\n    {\n        s = s + v[i];\n    }\n    return s;\n}\n\nint[] numeros = { 1, 2, 3 };\nConsole.WriteLine(Somar(numeros));   // 6"],["p","Na chamada você passa só o **nome** do vetor, sem colchetes. O método recebe todos os elementos de uma vez."],["tip","Aqui se juntam as duas últimas aulas: método da Aula 7, vetor da Aula 8."]]},{"t":"mv","title":"O método da média","b":[["p","Um método que recebe um vetor de `double` e devolve a média dos elementos:"],["c","double Media(double[] v)\n{\n    double s = 0;\n    for (int i = 0; i \u003c v.Length; i++)\n    {\n        s = s + v[i];\n    }\n    return s / v.Length;\n}"],["tip","O tipo de retorno é `double`, porque a média tem casas decimais. O `return` fica depois do laço."]]},{"t":"bus","title":"Contando com condição","b":[["p","O contador também serve para contar só o que atende a uma condição. Por exemplo, os números pares (resto 0 na divisão por 2):"],["c","int[] v = { 3, 4, 7, 10, 12 };\nint cont = 0;\n\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    if (v[i] % 2 == 0) { cont++; }   // 4, 10 e 12\n}\n\nConsole.WriteLine(cont);   // 3"],["tip","`% 2 == 0` testa se o resto da divisão por 2 é zero. Para \"maiores que 5\", troque a condição por `v[i] > 5`."]]},{"t":"ct","title":"else if: mais de dois caminhos","b":[["p","Use `else if` quando houver mais de dois caminhos. Cada condição só é testada se as anteriores foram falsas."],["c","int nota = 7;\nif (nota >= 9) { Console.WriteLine(\"A\"); }\nelse if (nota >= 6) { Console.WriteLine(\"B\"); }   // só testa se o if foi falso\nelse { Console.WriteLine(\"C\"); }                  // roda se todos foram falsos"],["tip","Só um dos caminhos roda. Com nota = 7, imprime apenas B."]]},{"t":"tr","title":"Trocando dois valores","b":[["p","Para trocar o conteúdo de duas variáveis, use uma variável auxiliar. Sem ela, o primeiro valor se perde."],["c","int a = 3;\nint b = 8;\n\nint aux = a;   // guarda o 3\na = b;         // a vira 8\nb = aux;       // b recebe o 3 guardado\n// resultado: a = 8, b = 3"],["tip","Escrever só `a = b; b = a;` deixa os dois com 8, porque o 3 foi sobrescrito."]]}],"QS":[{"t":"cb","k":"tf","p":"Em C#, `Idade` e `idade` são a mesma variável.","c":1,"e":"C# diferencia maiúsculas de minúsculas. `Idade` e `idade` são duas variáveis diferentes.","id":"q0","r":0},{"t":"cb","k":"pred","p":"O que imprime?","code":"string nome = \"Ana\";\nint idade = 20;\nConsole.WriteLine(nome + \" tem \" + idade);","o":["Ana + tem + 20","Erro: não dá para somar string com int","nome tem idade","Ana tem 20"],"c":3,"e":"O `+` junta texto com número e vira texto: `Ana tem 20`.","id":"q1","r":0},{"t":"cb","k":"pred","p":"Atenção ao tipo das variáveis. O que imprime?","code":"int a = 7;\nint b = 2;\nConsole.WriteLine(a / b);","o":["4","3,5","3","3.5"],"c":2,"e":"Divisão entre dois `int` dá `int`: 7 / 2 = 3, sem casas decimais.","id":"q2","r":0},{"t":"cb","k":"mc","p":"Qual tipo é o mais indicado para guardar 3.14?","o":["int","double","bool","string"],"c":1,"e":"Números com casas decimais usam `double`. O `int` só guarda inteiros.","id":"q3","r":0},{"t":"cb","k":"mc","p":"Qual linha declara corretamente uma variável inteira?","o":["int idade = \"20\";","int idade = 20;","integer idade = 20;","idade int = 20;"],"c":1,"mono":1,"e":"A forma é `tipo nome = valor;`. O valor `\"20\"` entre aspas é texto, não inteiro.","id":"q4","r":0},{"t":"cb","k":"tf","p":"O comando `Console.ReadLine()` devolve sempre um texto (string).","c":0,"e":"Ele sempre devolve texto. Para usar como número, converta com `int.Parse(...)`.","id":"q5","r":0},{"t":"cb","k":"pred","p":"O que imprime?","code":"double x = 7 / 2;\nConsole.WriteLine(x);","o":["3.5","3","4","Erro"],"c":1,"e":"`7 / 2` é divisão de `int` e dá 3 **antes** de ir para o `double`. Imprime 3.","id":"q6","r":0},{"t":"cb","k":"pred","p":"O que imprime?","code":"int x = 10;\nx = x + 5;\nx++;\nConsole.WriteLine(x);","o":["15","16","17","10"],"c":1,"e":"10 + 5 = 15, depois `x++` soma 1 e dá 16.","id":"q7","r":0},{"t":"cb","k":"fill","p":"Complete a linha que converte o texto lido em número inteiro:","code":"int n = ________(Console.ReadLine());","o":["int.Parse","Console.Parse","string.Int","Number"],"c":0,"mono":1,"e":"`int.Parse` converte texto em `int`. O `ReadLine` devolve texto e precisa dessa conversão.","id":"q8","r":0},{"t":"cb","k":"pred","p":"O que imprime?","code":"Console.WriteLine(10 % 3);","o":["3","1","0","3,33"],"c":1,"e":"O `%` devolve o resto da divisão. 10 dividido por 3 dá 3 e sobra 1.","id":"q9","r":0},{"t":"ct","k":"match","p":"Ligue cada operador ao que ele faz:","pairs":[["=","atribui um valor"],["==","compara se é igual"],["!=","compara se é diferente"],["&&","exige as duas condições"]],"code":1,"e":"Trocar `==` por `=` dentro de um `if` é um dos erros mais comuns de quem está começando.","id":"q10","r":0},{"t":"ct","k":"pred","p":"O que imprime?","code":"int n = 10;\nif (n > 5)\n{\n    Console.WriteLine(\"maior\");\n}\nelse\n{\n    Console.WriteLine(\"menor\");\n}","o":["menor","maior","maior e menor","nada"],"c":1,"e":"10 é maior que 5, então entra no `if`. O `else` só roda quando a condição é falsa.","id":"q11","r":0},{"t":"ct","k":"pred","p":"O que imprime?","code":"int x = 5;\nif (x > 3 && x \u003c 5)\n    Console.WriteLine(\"A\");\nelse\n    Console.WriteLine(\"B\");","o":["A","B","A e B","nada"],"c":1,"e":"`x > 3` é verdadeiro, mas `x \u003c 5` é falso. Com `&&` as duas precisam ser verdadeiras, então vai para o `else`: B.","id":"q12","r":0},{"t":"ct","k":"pred","p":"O que imprime?","code":"int x = 1;\nif (x > 3 || x \u003c 2)\n    Console.WriteLine(\"sim\");\nelse\n    Console.WriteLine(\"não\");","o":["sim","não","sim e não","Erro"],"c":0,"e":"Com `||` basta uma condição ser verdadeira. `x \u003c 2` é verdadeiro (1 \u003c 2), então imprime \"sim\".","id":"q13","r":0},{"t":"ct","k":"tf","p":"Em `if (x = 5)`, o código compara se `x` é igual a 5.","c":1,"e":"Um `=` é atribuição, não comparação. Para comparar, use `==`.","id":"q14","r":0},{"t":"ct","k":"pred","p":"O que imprime?","code":"for (int i = 1; i \u003c= 3; i++)\n{\n    Console.Write(i + \" \");\n}","o":["0 1 2","1 2 3","1 2 3 4","3"],"c":1,"e":"O `i` começa em 1 e vai até 3 (inclusive, por causa do `\u003c=`): 1 2 3.","id":"q15","r":0},{"t":"ct","k":"pred","p":"O que imprime? (um valor por linha)","code":"int i = 0;\nwhile (i \u003c 3)\n{\n    Console.WriteLine(i);\n    i++;\n}","o":["1 2 3","0 1 2","0 1 2 3","Nada, é infinito"],"c":1,"e":"O `i` começa em 0 e o laço roda enquanto `i \u003c 3`: imprime 0, 1 e 2.","id":"q16","r":0},{"t":"ct","k":"pred","p":"O que acontece ao executar?","code":"int i = 0;\nwhile (i \u003c 3)\n{\n    Console.WriteLine(i);\n}","o":["Imprime 0 1 2","Imprime 0 uma vez","Imprime 0 sem parar (laço infinito)","Erro de compilação"],"c":2,"e":"Falta o `i++` dentro do laço. O `i` nunca muda, `i \u003c 3` fica sempre verdadeiro e o 0 é impresso para sempre.","id":"q17","r":0},{"t":"ct","k":"mc","p":"Para que serve o `else if`?","o":["Repetir um comando várias vezes","Testar outra condição quando a anterior foi falsa","Comparar duas variáveis","Encerrar o programa"],"c":1,"e":"O `else if` só é testado se as condições anteriores foram falsas, permitindo mais de dois caminhos.","id":"q18","r":1},{"t":"ct","k":"tf","p":"O `else` roda quando a condição do `if` é verdadeira.","c":1,"e":"É o contrário: o `else` roda quando a condição do `if` é **falsa**.","id":"q19","r":0},{"t":"mt","k":"match","p":"Em `int Dobro(int n) { return n * 2; }`, ligue cada parte ao seu nome:","pairs":[["int","tipo de retorno"],["Dobro","nome do método"],["(int n)","parâmetro"],["return n * 2;","valor devolvido"]],"code":1,"e":"O tipo de retorno vem antes do nome, o parâmetro fica entre parênteses e o `return` devolve o valor.","id":"q20","r":0},{"t":"mt","k":"pred","p":"Um método pode chamar outro. O que imprime?","code":"int Dobro(int n) { return n * 2; }\nint Quadruplo(int n) { return Dobro(Dobro(n)); }\n\nConsole.WriteLine(Quadruplo(3));","o":["24","9","12","6"],"c":2,"e":"`Dobro(3)` dá 6; `Dobro(6)` dá 12. O de dentro resolve primeiro.","id":"q21","r":0},{"t":"mt","k":"tf","p":"Em `int x = Saudacao(\"Ana\");`, sendo `Saudacao` um método `void`, o código compila normalmente.","c":1,"e":"Um método `void` não devolve valor, então não pode aparecer do lado direito de uma atribuição.","id":"q22","r":0},{"t":"mt","k":"mc","p":"Um método que só imprime na tela e não devolve valor é declarado com qual tipo de retorno?","o":["int","string","null","void"],"c":3,"e":"`void` significa: não devolvo nada. Ele não leva `return` com valor.","id":"q23","r":0},{"t":"mt","k":"mc","p":"No método `double Media(double a, double b)`, qual é o tipo de retorno?","o":["Não tem","double a, double b","Media","double"],"c":3,"e":"O tipo de retorno é a primeira palavra, antes do nome: `double`.","id":"q24","r":0},{"t":"mt","k":"pred","p":"O que imprime?","code":"int Soma(int a, int b)\n{\n    return a + b;\n}\n\nConsole.WriteLine(Soma(2, 3) * 2);","o":["7","10","12","5"],"c":1,"e":"`Soma(2, 3)` devolve 5, e depois 5 * 2 = 10.","id":"q25","r":0},{"t":"mt","k":"fill","p":"Complete o método que devolve o triplo de um número:","code":"int Triplo(int n)\n{\n    ________ n * 3;\n}","o":["void","print","return","Console.WriteLine"],"c":2,"mono":1,"e":"Para devolver um valor ao chamador usa-se `return`.","id":"q26","r":0},{"t":"mt","k":"tf","p":"Um método do tipo `int` precisa devolver um valor inteiro com `return`.","c":0,"e":"Se o tipo de retorno é `int`, o método precisa devolver um `int` em todos os caminhos.","id":"q27","r":0},{"t":"mt","k":"mc","p":"Em `Dobro(5)`, o valor `5` é chamado de…","o":["Parâmetro","Tipo de retorno","Argumento","Índice"],"c":2,"e":"Argumento é o valor passado na chamada. Parâmetro é o nome na declaração (`n`).","id":"q28","r":0},{"t":"mt","k":"pred","p":"O que imprime? (um valor por linha)","code":"void Mostrar(int n)\n{\n    Console.WriteLine(n + 1);\n}\n\nMostrar(4);\nMostrar(9);","o":["4 e 9","5 e 10","10","5"],"c":1,"e":"`Mostrar(4)` imprime 5 e `Mostrar(9)` imprime 10. Cada chamada imprime uma linha.","id":"q29","r":0},{"t":"bus","k":"pred","p":"Quantos números pares este trecho conta?","code":"int[] v = { 3, 4, 7, 10, 12 };\nint cont = 0;\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    if (v[i] % 2 == 0) { cont++; }\n}\nConsole.WriteLine(cont);","o":["4","3","5","2"],"c":1,"e":"Pares são 4, 10 e 12: 3 números. O `% 2 == 0` testa se o resto da divisão por 2 é zero.","id":"q30","r":2},{"t":"som","k":"fill","p":"Complete a linha que acumula a soma dos elementos:","code":"for (int i = 0; i \u003c v.Length; i++)\n{\n    soma = soma + ________;\n}","o":["v.Length","i","v","v[i]"],"c":3,"mono":1,"e":"Queremos o valor guardado na posição atual, que é `v[i]`. Somar `i` somaria os índices.","id":"q31","r":0},{"t":"mm","k":"pred","p":"O que imprime?","code":"int[] v = { 3, 9, 2, 7 };\nint maior = v[0];\nfor (int i = 1; i \u003c v.Length; i++)\n{\n    if (v[i] > maior) { maior = v[i]; }\n}\nConsole.WriteLine(maior);","o":["3","7","9","21"],"c":2,"e":"`maior` começa em 3. Em 9 troca (9 > 3). Em 2 e 7 não troca. Imprime 9.","id":"q32","r":0},{"t":"mm","k":"fill","p":"Complete: o maior deve começar valendo…","code":"int maior = ________;","o":["0","v[0]","v.Length","v[v.Length]"],"c":1,"mono":1,"e":"Começar com `v[0]` funciona mesmo se todos os valores forem negativos. Começar com 0 daria resposta errada nesse caso.","id":"q33","r":0},{"t":"tr","k":"pred","p":"Troca de valores. O que imprime?","code":"int a = 3;\nint b = 8;\nint aux = a;\na = b;\nb = aux;\nConsole.WriteLine(a + \" \" + b);","o":["3 8","8 3","8 8","3 3"],"c":1,"e":"`aux` guarda o 3, `a` recebe 8 e `b` recebe o 3 guardado. Resultado: a = 8 e b = 3.","id":"q34","r":0},{"t":"bus","k":"pred","p":"Quantos valores maiores que 5 este trecho conta?","code":"int[] v = { 2, 6, 9, 4, 7 };\nint cont = 0;\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    if (v[i] > 5) { cont++; }\n}\nConsole.WriteLine(cont);","o":["2","3","4","5"],"c":1,"e":"Maiores que 5: 6, 9 e 7. São 3 valores.","id":"q35","r":2},{"t":"bus","k":"mc","p":"Na busca por um valor, qual tipo de variável serve de flag (sim ou não)?","o":["int","bool","string","double"],"c":1,"e":"A flag guarda verdadeiro ou falso, e esse é o papel do `bool`.","id":"q36","r":0},{"t":"len","k":"mc","p":"Como se acessa o último elemento de um vetor `v` qualquer?","o":["v[-1]","v[v.Length]","v[Length]","v[v.Length - 1]"],"c":3,"mono":1,"e":"`Length` é a quantidade; o último índice é sempre um a menos.","id":"q37","r":0},{"t":"ind","k":"pred","p":"O que imprime?","code":"int[] v = { 4, 7, 1 };\nConsole.WriteLine(v[2]);","o":["7","1","4","Erro"],"c":1,"e":"`v[0]` = 4, `v[1]` = 7 e `v[2]` = 1. A posição 2 é a terceira.","id":"q38","r":0},{"t":"ind","k":"mc","p":"Qual comando cria um vetor de 5 notas do tipo `double`?","o":["double notas = new double[5];","double[] notas = new double(5);","double[] notas = new double[5];","double[5] notas;"],"c":2,"mono":1,"e":"O tipo leva colchetes (`double[]`) e o tamanho vai entre colchetes depois do `new`.","id":"q39","r":1},{"t":"ind","k":"tf","p":"O primeiro índice de um vetor em C# é 1.","c":1,"e":"O primeiro índice é **0**. Em um vetor de N elementos, os índices vão de 0 até N - 1.","id":"q40","r":0},{"t":"ind","k":"pred","p":"O que imprime?","code":"int[] v = { 10, 20, 30 };\nConsole.WriteLine(v[0] + v[2]);","o":["30","40","50","60"],"c":1,"e":"`v[0]` é 10 e `v[2]` é 30. A soma é 40.","id":"q41","r":0},{"t":"ind","k":"mc","p":"Qual o valor de cada posição logo após `int[] v = new int[3];`?","o":["0, 0, 0","1, 2, 3","Valores aleatórios","null, null, null"],"c":0,"e":"Vetores de `int` nascem preenchidos com 0. Em `double` seria 0.0 e em `bool`, false.","id":"q42","r":1},{"t":"per","k":"tf","p":"Com `for (int i = 0; i \u003c= v.Length; i++)`, o programa percorre o vetor sem problemas.","c":1,"e":"Com `\u003c=`, o `i` chega a valer `v.Length`, um índice que não existe, e o programa quebra com erro de índice fora do intervalo.","id":"q43","r":1},{"t":"len","k":"match","p":"Ligue cada expressão ao que ela representa:","pairs":[["v.Length","quantidade de elementos"],["v[0]","primeiro elemento"],["v[v.Length - 1]","último elemento"],["new int[5]","cria vetor de 5 posições"]],"code":1,"e":"`Length` é a quantidade, o primeiro fica no índice 0 e o último no índice `Length - 1`.","id":"q44","r":0},{"t":"som","k":"pred","p":"O que imprime?","code":"int[] v = { 2, 4, 6 };\nint s = 0;\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    s = s + v[i];\n}\nConsole.WriteLine(s / v.Length);","o":["12","4","6","3"],"c":1,"e":"A soma é 12 e `v.Length` é 3. A média é 12 / 3 = 4.","id":"q45","r":1},{"t":"por","k":"mc","p":"Qual é o **maior** problema de declarar 40 variáveis separadas?","o":["Ocupa muita memória do computador","Não dá para usar um laço para percorrer todas elas","O C# não permite mais de 10 variáveis","Fica com o nome muito comprido"],"c":1,"e":"Com `nota1`, `nota2`... cada variável tem um nome diferente, então nenhum `for` consegue passar por todas. No vetor, um nome só e um laço passam por todos os valores.","id":"q46","r":0},{"t":"por","k":"mc","p":"O que é um vetor?","o":["Uma variável que guarda vários valores de tipos diferentes","Uma variável que guarda vários valores do mesmo tipo, numerados por posição","Um método que soma números","Um laço que repete comandos"],"c":1,"e":"Vetor = um nome só, vários valores **do mesmo tipo**, cada um acessado pelo seu índice (posição).","id":"q47","r":1},{"t":"ind","k":"mc","p":"Em `int[] idades = { 20, 35, 18, 42 };`, qual é o valor de `idades[0]`?","o":["35","20","42","Dá erro"],"c":1,"e":"O índice começa em **zero**. `idades[0]` é o primeiro elemento (20) e `idades[3]` é o último (42).","id":"q48","r":0},{"t":"ind","k":"mc","p":"Um vetor tem 5 elementos. Qual é o índice do último?","o":["5","6","4","0"],"c":2,"e":"Em um vetor de tamanho N, os índices vão de 0 até N-1. Com 5 elementos: 0, 1, 2, 3, 4.","id":"q49","r":0},{"t":"ind","k":"mc","p":"Dado `int[] v = { 3, 9, 2, 7 };`, quanto vale `v[1] + v[3]`?","o":["12","16","11","9"],"c":1,"e":"`v[1]` é 9 e `v[3]` é 7, então 9 + 7 = 16. Lembre que a contagem começa em 0.","id":"q50","r":0},{"t":"len","k":"mc","p":"Dado `int[] v = { 7, 14, 21 };`, quanto vale `v.Length`?","o":["2","3","21","4"],"c":1,"e":"`Length` devolve a **quantidade** de elementos (3), e não o último índice (2).","id":"q51","r":0},{"t":"len","k":"mc","p":"Qual é a forma correta de pedir o tamanho do vetor `v`?","o":["v.Length()","v.length","v.Length","v.Size"],"c":2,"e":"`Length` é uma **propriedade**: sem parênteses e com L maiúsculo. Ficaria `v.Length`.","id":"q52","r":0},{"t":"len","k":"mc","p":"Em um vetor com 6 elementos, quanto vale o último índice?","o":["6","5","7","Depende do tipo"],"c":1,"e":"Último índice = `v.Length - 1`. Com Length 6, o último é 5.","id":"q53","r":0},{"t":"per","k":"mc","p":"Por que se escreve `i \u003c v.Length` e não `i \u003c= v.Length`?","o":["Por costume, os dois funcionam igual","Porque com \u003c= o laço tentaria acessar um índice que não existe","Porque o for só aceita o sinal de menor","Para o laço rodar mais rápido"],"c":1,"e":"Com `\u003c=`, o `i` chegaria a valer `Length`, que é um índice além do último, e o programa quebra com erro de índice fora do intervalo.","id":"q54","r":1},{"t":"per","k":"pred","p":"O que o código imprime?","code":"int[] v = { 10, 20, 30 };\nfor (int i = 0; i \u003c v.Length; i++)\n    Console.WriteLine(v[i]);","o":["0 1 2 (um por linha)","10 20 30 (um por linha)","30","10"],"c":1,"e":"O `i` vale 0, depois 1, depois 2, e `v[i]` entrega 10, depois 20, depois 30, cada um em uma linha.","id":"q55","r":0},{"t":"per","k":"mc","p":"O que acontece ao executar `Console.WriteLine(v[v.Length]);` com `v` tendo 3 elementos?","o":["Imprime o último elemento","Imprime 0","Erro: índice fora do intervalo (IndexOutOfRangeException)","Imprime o primeiro elemento"],"c":2,"e":"Com 3 elementos os índices válidos são 0, 1 e 2. `v[3]` não existe e o programa quebra. O último é `v[v.Length - 1]`.","id":"q56","r":1},{"t":"som","k":"mc","p":"Onde deve ficar `int soma = 0;` ao somar os elementos?","o":["Dentro do laço, antes de somar","Antes do laço","Depois do laço","Em qualquer lugar, tanto faz"],"c":1,"e":"Se zerar dentro do laço, a soma volta a 0 a cada volta e perde o acumulado. Zera **antes**, acumula dentro e imprime **depois**.","id":"q57","r":0},{"t":"som","k":"mc","p":"Qual linha acumula o valor do elemento na variável `soma`?","o":["soma = v[i];","soma == soma + v[i];","soma = soma + v[i];","soma = v + i;"],"c":2,"e":"`soma = soma + v[i];` (ou `soma += v[i];`) pega o que já tinha e soma o elemento atual. `soma = v[i]` apenas sobrescreve.","mono":1,"id":"q58","r":0},{"t":"som","k":"mc","p":"Com `int soma = 7;`, quanto dá `soma / 2` em C#?","o":["3.5","4","3","Dá erro"],"c":2,"e":"Divisão entre dois `int` dá `int` e corta a parte decimal: 7 / 2 = 3. Para ter 3.5 a soma precisa ser `double`.","id":"q59","r":1},{"t":"mm","k":"mc","p":"Por que `maior` começa valendo `v[0]` e não `0`?","o":["Porque zero deixa o programa mais lento","Porque se todos os elementos forem negativos, nenhum seria maior que zero","Porque o C# não deixa começar com zero","Não faz diferença nenhuma"],"c":1,"e":"Com um vetor como `{ -5, -2, -9 }`, nenhum elemento é maior que 0 e o programa responderia 0, um valor que nem está no vetor. Começando por `v[0]` isso nunca acontece.","id":"q60","r":0},{"t":"mm","k":"mc","p":"No código de achar o maior, por que o laço começa em `i = 1`?","o":["Porque o índice 0 não existe","Porque a posição 0 já foi considerada ao fazer maior = v[0]","Porque o for não aceita começar em 0","Porque o primeiro elemento de um vetor não pode ser comparado"],"c":1,"e":"A posição 0 já está em `maior`. Começar em 1 evita comparar o primeiro com ele mesmo.","id":"q61","r":0},{"t":"bus","k":"mc","p":"Na busca de um valor, com que valor a flag `achou` deve começar?","o":["true","false","0","null"],"c":1,"e":"Começa supondo que **não** achou (`false`). Se algum `v[i] == procurado` for verdadeiro, vira `true`.","id":"q62","r":0},{"t":"bus","k":"mc","p":"Qual é a condição correta para comparar o elemento com o valor procurado?","o":["if (v[i] = procurado)","if (v[i] == procurado)","if (v[i] => procurado)","if (v[i] := procurado)"],"c":1,"e":"Comparar usa dois sinais de igual (`==`). Um só é atribuição, e não comparação.","mono":1,"id":"q63","r":0},{"t":"mt","k":"mc","p":"Em `int Dobro(int n)`, o que é `int` antes do nome?","o":["O parâmetro","O tipo de retorno","O argumento","O nome do método"],"c":1,"e":"O `int` antes do nome é o **tipo de retorno**: o que o método devolve. O `(int n)` é o parâmetro.","id":"q64","r":0},{"t":"mv","k":"mc","p":"Como se chama o método `Somar(int[] v)` passando o vetor `numeros`?","o":["Somar(numeros[])","Somar(int[] numeros)","Somar(numeros)","Somar(numeros.Length)"],"c":2,"e":"Na chamada você passa só o **nome** do vetor, sem colchetes e sem tipo: `Somar(numeros)`. O método recebe todos os elementos de uma vez.","mono":1,"id":"q65","r":0},{"t":"mv","k":"mc","p":"Qual deve ser o tipo de retorno de um método que recebe `double[]` e devolve a média?","o":["int","void","double","double[]"],"c":2,"e":"A média de valores `double` é um único número com casas decimais, então o retorno é `double`.","id":"q66","r":1},{"t":"len","k":"pred","p":"O que o código imprime?","code":"int[] v = { 2, 4, 6, 8, 10 };\nConsole.WriteLine(v[v.Length - 1]);","o":["10","5","8","Erro"],"c":0,"e":"`v.Length` é 5, então `v.Length - 1` é 4 e `v[4]` é o último elemento: 10.","id":"q67","r":0},{"t":"per","k":"pred","p":"O que o código imprime? (um valor por linha)","code":"int[] v = { 1, 2, 3 };\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    Console.WriteLine(v[i] * 2);\n}","o":["1  2  3","2  4  6","2  4  6  8","6"],"c":1,"e":"A cada volta o laço pega `v[i]` e multiplica por 2: 1×2 = 2, 2×2 = 4 e 3×2 = 6. Saída: 2, 4 e 6.","id":"q68","r":0},{"t":"per","k":"pred","p":"O que o código imprime? (um valor por linha)","code":"int[] v = { 5, 6, 7 };\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    Console.WriteLine(i);\n}","o":["5  6  7","0  1  2","1  2  3","0  1  2  3"],"c":1,"e":"O código imprime o **índice** `i`, e não o elemento `v[i]`. O `i` vale 0, 1 e 2.","id":"q69","r":0},{"t":"som","k":"pred","p":"O que o código imprime?","code":"int[] v = { 10, 20, 30, 40 };\nint soma = 0;\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    soma = soma + v[i];\n}\nConsole.WriteLine(soma);","o":["40","100","10","60"],"c":1,"e":"A soma vai acumulando: 0+10 = 10, +20 = 30, +30 = 60, +40 = 100.","id":"q70","r":0},{"t":"som","k":"pred","p":"O que o código imprime?","code":"double[] n = { 7.0, 8.0, 9.0 };\ndouble s = 0;\nfor (int i = 0; i \u003c n.Length; i++)\n{\n    s = s + n[i];\n}\nConsole.WriteLine(s / n.Length);","o":["24","3","8","9"],"c":2,"e":"A soma é 7 + 8 + 9 = 24. A média é 24 / 3 = 8.","id":"q71","r":1},{"t":"mm","k":"pred","p":"O que o código imprime?","code":"int[] v = { 8, 3, 5 };\nint menor = v[0];\nfor (int i = 1; i \u003c v.Length; i++)\n{\n    if (v[i] \u003c menor)\n        menor = v[i];\n}\nConsole.WriteLine(menor);","o":["8","5","3","0"],"c":2,"e":"`menor` começa em 8. Em 3, troca (3 \u003c 8). Em 5 não troca. Imprime 3.","id":"q72","r":1},{"t":"bus","k":"pred","p":"O que o código imprime?","code":"int[] v = { 3, 9, 2, 7 };\nint procurado = 5;\nbool achou = false;\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    if (v[i] == procurado)\n        achou = true;\n}\nConsole.WriteLine(achou);","o":["True","False","5","Erro"],"c":1,"e":"Nenhum elemento é igual a 5, então a flag nunca vira `true` e continua `false`. O C# imprime `False`.","id":"q73","r":0},{"t":"bus","k":"pred","p":"O que o código imprime?","code":"int[] v = { 2, 5, 2, 2 };\nint cont = 0;\nfor (int i = 0; i \u003c v.Length; i++)\n{\n    if (v[i] == 2)\n        cont = cont + 1;\n}\nConsole.WriteLine(cont);","o":["2","3","4","1"],"c":1,"e":"O contador sobe a cada vez que `v[i]` vale 2: posições 0, 2 e 3. Total: 3.","id":"q74","r":1},{"t":"mt","k":"pred","p":"O que o código imprime?","code":"int Dobro(int n)\n{\n    return n * 2;\n}\n\nConsole.WriteLine(Dobro(5));","o":["5","7","10","Dobro"],"c":2,"e":"O argumento 5 vai para o parâmetro `n`, o método devolve `5 * 2` = 10 e o `WriteLine` imprime esse valor.","id":"q75","r":0},{"t":"mv","k":"pred","p":"O que o código imprime?","code":"int Somar(int[] v)\n{\n    int s = 0;\n    for (int i = 0; i \u003c v.Length; i++)\n    {\n        s = s + v[i];\n    }\n    return s;\n}\n\nint[] numeros = { 4, 5 };\nConsole.WriteLine(Somar(numeros));","o":["4","5","9","2"],"c":2,"e":"O método recebe o vetor inteiro e soma 4 + 5 = 9. Quem chama passa só o nome (`numeros`).","id":"q76","r":0},{"t":"som","k":"build","p":"Monte o código que soma todos os elementos do vetor e imprime o resultado.","l":["int[] v = { 10, 20, 30, 40 };","int soma = 0;","for (int i = 0; i \u003c v.Length; i++)","{","    soma = soma + v[i];","}","Console.WriteLine(soma);"],"sw":[[0,1]],"e":"Zere o acumulador **antes** do laço, acumule dentro e imprima **depois**. As declarações do começo (antes do `for`) podem ficar em outra ordem.","id":"q77","r":0},{"t":"mm","k":"build","p":"Monte o código que acha o maior valor do vetor.","l":["int[] v = { 3, 9, 2, 7 };","int maior = v[0];","for (int i = 1; i \u003c v.Length; i++)","{","    if (v[i] > maior)","        maior = v[i];","}","Console.WriteLine(maior);"],"e":"`maior` começa em `v[0]`, o laço começa em `i = 1` e o `if` troca o valor quando acha um maior.","id":"q78","r":0},{"t":"bus","k":"build","p":"Monte o código que procura um valor no vetor usando uma flag.","l":["int[] v = { 3, 9, 2, 7 };","int procurado = 2;","bool achou = false;","for (int i = 0; i \u003c v.Length; i++)","{","    if (v[i] == procurado)","        achou = true;","}","Console.WriteLine(achou);"],"sw":[[0,1,2]],"e":"A flag começa em `false`, o laço compara com `==` e só depois do laço você usa o resultado. As declarações do começo (antes do `for`) podem ficar em outra ordem.","id":"q79","r":0},{"t":"mv","k":"build","p":"Monte o método que recebe um vetor de `double` e devolve a média dos elementos.","l":["double Media(double[] v)","{","    double s = 0;","    for (int i = 0; i \u003c v.Length; i++)","        s = s + v[i];","    return s / v.Length;","}"],"e":"Primeiro a assinatura (tipo de retorno, nome, parâmetro), depois `{`, o corpo, o `return` e por último `}`.","id":"q80","r":1},{"t":"per","k":"build","p":"Monte o código que cria um vetor e imprime todos os elementos, um por linha.","l":["int[] v = { 10, 20, 30 };","for (int i = 0; i \u003c v.Length; i++)","{","    Console.WriteLine(v[i]);","}"],"e":"Declare o vetor, depois o `for` com `i \u003c v.Length`, e dentro do laço use `v[i]`.","id":"q81","r":0},{"t":"mv","k":"build","p":"Monte o método que recebe um vetor de `int` e devolve a soma dos elementos.","l":["int Somar(int[] v)","{","    int s = 0;","    for (int i = 0; i \u003c v.Length; i++)","        s = s + v[i];","    return s;","}"],"e":"Primeiro a assinatura (tipo de retorno, nome, parâmetro), depois `{`, o corpo, o `return` e por último `}`.","id":"q82","r":0}]};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const rich=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
+const rd=s=>rich(String(s).replace(/§([^§]+)§/g,'`$1`'));
+const KW=/\b(int|double|bool|for|if|else|while|return|true|false|new|string|void)\b/g;
+function hl(src){return src.split('\n').map(l=>{const i=l.indexOf('//');const code=i>=0?l.slice(0,i):l,cm=i>=0?l.slice(i):'';return esc(code).replace(KW,'<span class="kw">$1</span>')+(cm?'<span class="cm">'+esc(cm)+'</span>':'');}).join('\n');}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=id=>document.getElementById(id);
+
+const TN={cb:'C# básico',ct:'Controle (if e laços)',mt:'Métodos',por:'Por que vetores',ind:'Vetores: índices',len:'Vetores: Length',per:'Percorrer vetores',som:'Soma e média',mm:'Maior e menor',bus:'Busca e contagem',tr:'Troca de valores',mv:'Métodos com vetores'};
+const ORDER=Object.keys(TN);
+const KN={mc:'Marcar',pred:'Marcar',tf:'Marcar',fill:'Marcar',match:'Relacionar colunas',build:'Montar o código'};
+const fam=k=>k==='match'||k==='build'?k:'mc';
+const HOWTO={
+ mc:{h:'Como marcar',p:'Leia o enunciado e toque na alternativa certa. Quando houver código, execute-o na cabeça, linha por linha, anotando o valor de cada variável. Quando houver um espaço em branco, escolha o trecho que falta.',c:'int x = 10;\nx = x + 5;              // x vale 15\nx++;                    // x vale 16\nConsole.WriteLine(x);   // imprime 16',tip:'Se errar, a tela mostra a resposta certa e explica por quê.'},
+ match:{h:'Como relacionar as colunas',p:'Toque num item da esquerda e depois no par certo da direita. Os dois ficam ligados com o mesmo número. Toque de novo para desfazer e use Conferir no fim.',c:'v.Length          →  quantidade de elementos\nv[0]              →  primeiro elemento\nv[v.Length - 1]   →  último elemento',tip:'Ligue primeiro o que você tem certeza. O resto sai por eliminação.'},
+ build:{h:'Como montar o código',p:'As linhas vêm embaralhadas. Toque nelas na ordem em que o código deve ficar. Toque numa linha já montada para tirá-la e use Conferir no fim.',c:'int[] v = { 5, 8, 12 };              // 1º: cria o vetor\nfor (int i = 0; i < v.Length; i++)   // 2º: o laço\n{ Console.WriteLine(v[i]); }         // 3º: o que roda a cada volta',tip:'Regra geral: declarações e valores iniciais primeiro, o laço depois, e a impressão ou o return por último.'}};
+
+/* ---------- demonstrações ---------- */
+const bs=(l,vars,i,note,out)=>({l,vars,i:i==null?null:i,note,out:out||[]});
+function loopSum(S,v,a,lh,lb,base){let s=0;
+  for(let i=0;i<v.length;i++){
+    S.push(bs(lh,{...base,[a]:s,i},i,'i = '+i+': §'+i+' < '+v.length+'§ é verdadeiro, então entra no laço.'));
+    const b=s;s+=v[i];
+    S.push(bs(lb,{...base,[a]:s,i},i,'§'+a+' = '+b+' + v['+i+']§ → '+b+' + '+v[i]+' = **'+s+'**'));}
+  S.push(bs(lh,{...base,[a]:s,i:v.length},null,'i = '+v.length+': §'+v.length+' < '+v.length+'§ é falso. O laço termina.'));return s;}
+function gPer(){const v=[10,20,30],S=[],o=[];
+  S.push(bs(0,{},null,'O vetor tem 3 posições, índices 0, 1 e 2.'));
+  for(let i=0;i<3;i++){S.push(bs(1,{i},i,'i = '+i+': §'+i+' < 3§ é verdadeiro, entra no laço.',[...o]));o.push(v[i]);S.push(bs(3,{i},i,'§v['+i+']§ vale '+v[i]+': é impresso.',[...o]));}
+  S.push(bs(1,{i:3},null,'i = 3: §3 < 3§ é falso. O laço termina e §v[3]§ nunca é acessado.',[...o]));return S;}
+function gSom(){const v=[10,20,30,40],S=[];
+  S.push(bs(0,{},null,'O vetor tem 4 elementos.'));
+  S.push(bs(1,{soma:0},null,'Zera o acumulador **antes** do laço: §soma = 0§.'));
+  const s=loopSum(S,v,'soma',2,4,{});
+  S.push(bs(6,{soma:s},null,'Depois do laço, imprime a soma: **'+s+'**.',[s]));return S;}
+function gMv(){const v=[4,5,6],S=[],vt='{ 4, 5, 6 }';
+  S.push(bs(8,{},null,'Cria o vetor §numeros§ com 3 elementos.'));
+  S.push(bs(9,{},null,'Chama §Somar(numeros)§: na chamada passa só o **nome** do vetor, sem colchetes.'));
+  S.push(bs(2,{v:vt,s:0},null,'Dentro do método, o parâmetro §v§ recebe o vetor inteiro. Começa com §s = 0§.'));
+  const s=loopSum(S,v,'s',3,4,{v:vt});
+  S.push(bs(5,{v:vt,s},null,'§return s§ devolve '+s+' para quem chamou.'));
+  S.push(bs(9,{},null,'O §WriteLine§ imprime o valor devolvido.',[s]));return S;}
+function gMm(){const v=[3,9,2,7],S=[];let m=v[0];
+  S.push(bs(0,{},null,'O vetor tem 4 elementos.'));
+  S.push(bs(1,{maior:m},0,'Supõe que o primeiro é o maior: §maior = v[0]§ = '+m+'.'));
+  for(let i=1;i<v.length;i++){
+    S.push(bs(2,{maior:m,i},i,'i = '+i+': entra no laço. (Começa em 1 porque a posição 0 já foi considerada.)'));
+    S.push(bs(4,{maior:m,i},i,'Compara §v['+i+'] > maior§: '+v[i]+' > '+m+' → '+(v[i]>m?'**sim**':'não')+'.'));
+    if(v[i]>m){m=v[i];S.push(bs(5,{maior:m,i},i,'Troca: §maior = v['+i+']§ = **'+m+'**.'));}}
+  S.push(bs(2,{maior:m,i:v.length},null,'O laço termina.'));
+  S.push(bs(7,{maior:m},null,'Imprime o maior: **'+m+'**.',[m]));return S;}
+const busCode=P=>['int[] v = { 3, 9, 2, 7 };','int procurado = '+P+';','bool achou = false;','for (int i = 0; i < v.Length; i++)','{','    if (v[i] == procurado)','        achou = true;','}','Console.WriteLine(achou);'];
+function gBus(P){const v=[3,9,2,7],S=[];let a=false;
+  S.push(bs(1,{procurado:P},null,'Valor procurado: '+P+'.'));
+  S.push(bs(2,{procurado:P,achou:a},null,'A flag começa em §false§: ainda não achou.'));
+  for(let i=0;i<v.length;i++){
+    S.push(bs(3,{procurado:P,achou:a,i},i,'i = '+i+': entra no laço.'));
+    const eq=v[i]===P;
+    S.push(bs(5,{procurado:P,achou:a,i},i,'§v['+i+'] == procurado§ → '+v[i]+' == '+P+' → '+(eq?'**verdadeiro**':'falso')+'.'));
+    if(eq){a=true;S.push(bs(6,{procurado:P,achou:a,i},i,'A flag vira §true§ e continua true até o fim.'));}}
+  S.push(bs(3,{procurado:P,achou:a,i:v.length},null,'O laço termina.'));
+  S.push(bs(8,{procurado:P,achou:a},null,'Imprime a flag: **'+(a?'True':'False')+'**.',[a?'True':'False']));return S;}
+function gTr(){const S=[];
+  S.push(bs(0,{a:3},null,'§a§ guarda 3.'));
+  S.push(bs(1,{a:3,b:8},null,'§b§ guarda 8.'));
+  S.push(bs(2,{a:3,b:8,aux:3},null,'§aux§ guarda uma cópia do 3, para ele não se perder.'));
+  S.push(bs(3,{a:8,b:8,aux:3},null,'§a = b§: agora a vale 8. O 3 só sobrevive em §aux§.'));
+  S.push(bs(4,{a:8,b:3,aux:3},null,'§b = aux§: b recebe o 3 guardado. Troca feita.'));
+  S.push(bs(5,{a:8,b:3,aux:3},null,'Imprime os valores já trocados.',['8 3']));return S;}
+function gWh(inf){const S=[],o=[];let i=0;
+  S.push(bs(0,{i},null,'§i§ começa valendo 0.'));
+  for(let k=0;k<3;k++){
+    S.push(bs(1,{i},null,'§i < 3§: '+i+' < 3 é **verdadeiro**, entra no laço.',[...o]));
+    o.push(i);S.push(bs(3,{i},null,'Imprime '+i+'.',[...o]));
+    if(inf)S.push(bs(4,{i},null,'Nada muda o §i§. Ele continua valendo '+i+'.',[...o]));
+    else{i++;S.push(bs(4,{i},null,'§i++§ soma 1: agora §i§ vale '+i+'.',[...o]));}}
+  S.push(inf?bs(1,{i},null,'§i < 3§ continua verdadeiro **para sempre**. O programa imprimiria 0 sem parar (laço infinito).',[...o])
+            :bs(1,{i},null,'§i < 3§: 3 < 3 é falso. O laço termina.',[...o]));return S;}
+
+/* widgets */
+function wStep(d,box){let vi=0,si=0;
+  const draw=()=>{const V=d.variants[vi],S=V.steps,s=S[si],vec=V.vec||d.vec;
+    box.innerHTML=(d.variants.length>1?'<div class="seg">'+d.variants.map((x,n)=>'<button class="chip '+(n===vi?'on':'')+'" data-v="'+n+'">'+esc(x.label)+'</button>').join('')+'</div>':'')
+    +'<pre class="trace">'+V.code.map((c,n)=>'<span class="cl '+(n===s.l?'on':'')+'">'+(hl(c)||'&nbsp;')+'</span>').join('')+'</pre>'
+    +(vec?'<div class="cells">'+vec.map((x,n)=>'<div class="cell '+(n===s.i?'on':'')+'"><small>['+n+']</small>'+x+'</div>').join('')+'</div>':'')
+    +'<div class="vars">'+(Object.entries(s.vars).map(([k,x])=>'<span class="stat"><small>'+esc(k)+'</small><b>'+esc(x)+'</b></span>').join('')||'<span class="note">Nenhuma variável ainda.</span>')+'</div>'
+    +'<div class="tip">'+rd(s.note)+'</div>'
+    +(s.out.length?'<div class="outp"><small>Saída</small>'+s.out.map(esc).join('<br>')+'</div>':'')
+    +'<div class="ctl"><button class="btn ghost" data-a="p" '+(si===0?'disabled':'')+'>◀ Anterior</button><span class="note">'+(si+1)+'/'+S.length+'</span><button class="btn" data-a="n" '+(si===S.length-1?'disabled':'')+'>Próximo ▶</button></div>';};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.v!==undefined){vi=+b.dataset.v;si=0;}else if(b.dataset.a==='n')si++;else if(b.dataset.a==='p')si--;draw();};
+  draw();}
+function wVec(d,box){let n=5,sel=null;
+  const draw=()=>{const v=[...Array(n)].map((_,k)=>(k+1)*10);if(sel!=null&&sel>=n)sel=null;
+    box.innerHTML='<div class="ctl"><button class="btn ghost" data-a="m" '+(n<=2?'disabled':'')+'>− elemento</button><span class="note">'+n+' elementos</span><button class="btn ghost" data-a="p" '+(n>=8?'disabled':'')+'>+ elemento</button></div>'
+    +'<div class="cells">'+v.map((x,k)=>'<button class="cell '+(k===sel?'on':'')+'" data-k="'+k+'"><small>['+k+']</small>'+x+'</button>').join('')+'<div class="cell ghostcell"><small>['+n+']</small>?</div></div>'
+    +'<div class="vars"><span class="stat"><small>v.Length</small><b>'+n+'</b></span><span class="stat"><small>último índice</small><b>'+(n-1)+'</b></span>'+(sel!=null?'<span class="stat"><small>v['+sel+']</small><b>'+v[sel]+'</b></span>':'')+'</div>'
+    +'<div class="tip">'+rd(sel==null?'Toque numa posição para ver §v[i]§. A caixa tracejada é o índice §'+n+'§: ele **não existe**.':'§v['+sel+']§ vale '+v[sel]+'. O índice conta desde 0, então a posição '+sel+' é o elemento número '+(sel+1)+'.')+'</div>'
+    +'<ul class="how"><li>'+rd('§v.Length§ = '+n+' (quantidade). Último elemento: §v[v.Length - 1]§ = §v['+(n-1)+']§ = '+v[n-1]+'.')+'</li>'
+    +'<li>'+rd('§i < v.Length§ → i vai de 0 até '+(n-1)+'. Certo.')+'</li>'
+    +'<li>'+rd('§i <= v.Length§ → i chega a '+n+' e §v['+n+']§ não existe: erro de índice fora do intervalo (IndexOutOfRangeException).')+'</li></ul>';};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.k!==undefined)sel=+b.dataset.k;else if(b.dataset.a==='p')n++;else if(b.dataset.a==='m')n--;draw();};
+  draw();}
+function wCalc(d,box){
+  box.innerHTML='<div class="ctl"><label>a <input id="ca" type="number" value="7" inputmode="numeric"></label><label>b <input id="cb" type="number" value="2" inputmode="numeric"></label></div><div id="cr"></div>';
+  const up=()=>{const a=Math.trunc(+$('ca').value||0),b=Math.trunc(+$('cb').value||0),z=b===0;
+    const R=[['int / int:  a / b',z?'erro (divisão por zero)':Math.trunc(a/b),'a parte decimal some'],
+      ['a % b',z?'erro (divisão por zero)':a%b,'o resto da divisão'],
+      ['(double)a / b',z?'Infinity':+(a/b).toFixed(4),'com um lado double, as casas decimais ficam'],
+      ['double x = a / b;  x',z?'erro (divisão por zero)':Math.trunc(a/b),'a divisão de int acontece ANTES de ir para o double'],
+      ['a + b  (números)',a+b,'soma normal'],
+      ['"" + a + b  (texto)','"'+a+''+b+'"','com texto na frente, o + junta em vez de somar']];
+    $('cr').innerHTML=(d.rows?d.rows.map(i=>R[i]):R).map(r=>'<div class="calcrow"><code>'+esc(r[0])+'</code><b>→ '+esc(r[1])+'</b><span class="note">'+esc(r[2])+'</span></div>').join('');};
+  box.oninput=up;up();}
+function wLogic(d,box){
+  box.innerHTML='<div class="ctl"><label>x = <b id="lx">5</b></label><input id="lr" type="range" min="0" max="10" value="5"></div><pre class="trace" id="lc"></pre><div id="lo"></div>';
+  const up=()=>{const x=+$('lr').value,a=x>3,b=x<5,c=x<2;$('lx').textContent=x;
+    $('lc').innerHTML=hl('int x = '+x+';\nif (x > 3 && x < 5)\n    Console.WriteLine("A");\nelse\n    Console.WriteLine("B");');
+    const row=(t,v)=>'<div class="lrow"><code>'+esc(t)+'</code><span class="bdg '+(v?'t':'f')+'">'+v+'</span></div>';
+    $('lo').innerHTML=row('x > 3',a)+row('x < 5',b)+row('x > 3 && x < 5',a&&b)+row('x < 2',c)+row('x > 3 || x < 2',a||c)
+     +'<div class="tip">'+rd('Esse §if§ imprime **'+(a&&b?'A':'B')+'**. Com §&&§ as duas condições precisam ser true ('+(a&&b?'são':'aqui pelo menos uma é false')+'). Com §||§ basta uma ('+(a||c?'uma é true':'as duas são false')+'). Só o x = 4 deixa o §&&§ verdadeiro.')+'</div>';};
+  box.oninput=up;up();}
+function wCall(d,box){const tp=d.tips||[0,1,2];
+  box.innerHTML='<div class="ctl"><label>argumento <b id="cn">5</b></label><input id="cs" type="range" min="1" max="10" value="5"></div><pre class="trace">'+hl('int Dobro(int n)\n{\n    return n * 2;\n}\n\nint Quadruplo(int n) { return Dobro(Dobro(n)); }')+'</pre><div id="cv"></div>';
+  const up=()=>{const n=+$('cs').value;$('cn').textContent=n;
+    const T=['<div class="tip">'+rd('§Dobro('+n+')§: o argumento '+n+' é passado, o parâmetro §n§ recebe '+n+' e §return '+n+' * 2§ devolve **'+(2*n)+'**.')+'</div>',
+     '<div class="tip">'+rd('§Quadruplo('+n+')§ = §Dobro(Dobro('+n+'))§ = §Dobro('+2*n+')§ = **'+4*n+'**. O de dentro resolve primeiro.')+'</div>',
+     '<div class="tip">'+rd('Um método §void§ como §Mostrar('+n+')§ só imprime '+(n+1)+'. Ele não devolve valor.')+'</div>'];
+    $('cv').innerHTML='<div class="vars"><span class="stat"><small>argumento</small><b>'+n+'</b></span><span class="stat"><small>parâmetro n</small><b>'+n+'</b></span><span class="stat"><small>return</small><b>'+(2*n)+'</b></span></div>'+tp.map(i=>T[i]).join('');};
+  box.oninput=up;up();}
+
+function gMx(v,nm,gt){const S=[];let m=v[0];const op=gt?'>':'<';
+  S.push(bs(0,{},null,'O vetor tem '+v.length+' elementos.'));
+  S.push(bs(1,{[nm]:m},0,'Supõe que o primeiro é o '+nm+': §'+nm+' = v[0]§ = '+m+'.'));
+  for(let i=1;i<v.length;i++){
+    S.push(bs(2,{[nm]:m,i},i,'i = '+i+': entra no laço. (Começa em 1 porque a posição 0 já foi considerada.)'));
+    const c=gt?v[i]>m:v[i]<m;
+    S.push(bs(4,{[nm]:m,i},i,'Compara §v['+i+'] '+op+' '+nm+'§: '+v[i]+' '+op+' '+m+' → '+(c?'**sim**':'não')+'.'));
+    if(c){m=v[i];S.push(bs(5,{[nm]:m,i},i,'Troca: §'+nm+' = v['+i+']§ = **'+m+'**.'));}}
+  S.push(bs(2,{[nm]:m,i:v.length},null,'O laço termina.'));
+  S.push(bs(7,{[nm]:m},null,'Imprime o '+nm+': **'+m+'**.',[m]));return S;}
+const mxCode=(vt,nm,op)=>[vt,'int '+nm+' = v[0];','for (int i = 1; i < v.Length; i++)','{','    if (v[i] '+op+' '+nm+')','        '+nm+' = v[i];','}','Console.WriteLine('+nm+');'];
+function gFor(){const S=[],o=[];
+  for(let i=1;i<=3;i++){S.push(bs(0,{i},null,(i===1?'O §i§ começa em 1. ':'§i++§ soma 1. ')+'Testa §i <= 3§: '+i+' <= 3 é verdadeiro.',[...o]));o.push(i);S.push(bs(2,{i},null,'Imprime '+i+'.',[...o]));}
+  S.push(bs(0,{i:4},null,'§i++§ soma 1: i vale 4. §4 <= 3§ é falso, o laço termina.',[...o]));return S;}
+function gCase(){return [bs(0,{idade:20},null,'Cria a variável §idade§ (tudo minúsculo) com 20.'),bs(1,{idade:20,Idade:30},null,'§Idade§ (com I maiúsculo) é **outra** variável. Agora existem duas.'),bs(2,{idade:20,Idade:30},null,'Imprime a variável minúscula.',[20]),bs(3,{idade:20,Idade:30},null,'Imprime a maiúscula: o valor é outro.',[20,30])];}
+function gAtrib(){return [bs(0,{x:10},null,'§x§ começa valendo 10.'),bs(1,{x:15},null,'§x = x + 5§: pega o 10, soma 5 e guarda de volta: **15**.'),bs(2,{x:16},null,'§x++§ soma 1: **16**.'),bs(3,{x:16},null,'Imprime o valor atual de §x§.',[16])];}
+function gVoid(){return [bs(5,{},null,'Chama §Mostrar(4)§: o argumento 4 vai para o parâmetro.'),bs(0,{n:4},null,'Dentro do método, §n§ vale 4.'),bs(2,{n:4},null,'Imprime §n + 1§ = **5**. O método só mostra na tela.',[5]),bs(5,{},null,'De volta à chamada: o método §void§ **não devolveu nenhum valor**.',[5]),bs(6,{},null,'Por isso §int x = Mostrar(4);§ não compila: não há valor para guardar em §x§.',[5])];}
+function gMed(){const v=[10,20,30,40],S=[];
+  S.push(bs(0,{},null,'O vetor tem 4 elementos.'));S.push(bs(1,{soma:0},null,'Zera o acumulador antes do laço.'));
+  const s=loopSum(S,v,'soma',2,4,{});
+  S.push(bs(6,{soma:s,media:s/v.length},null,'§(double)soma / v.Length§ = '+s+' / '+v.length+' = **'+(s/v.length)+'**. O §(double)§ evita cortar as casas decimais.'));
+  S.push(bs(7,{soma:s,media:s/v.length},null,'Imprime a média.',[s/v.length]));return S;}
+function gCnt(v,fn){const S=[];let c=0;
+  S.push(bs(1,{cont:0},null,'O contador começa em 0, antes do laço.'));
+  for(let i=0;i<v.length;i++){const [txt,ok]=fn(v[i]);
+    S.push(bs(2,{cont:c,i},i,'i = '+i+': entra no laço.'));
+    S.push(bs(4,{cont:c,i},i,'§'+txt+'§ → '+(ok?'**verdadeiro**':'falso')+'.'));
+    if(ok){c++;S.push(bs(5,{cont:c,i},i,'Conta mais um: §cont = '+(c-1)+' + 1§ = **'+c+'**.'));}}
+  S.push(bs(2,{cont:c,i:v.length},null,'O laço termina.'));S.push(bs(7,{cont:c},null,'Imprime o total: **'+c+'**.',[c]));return S;}
+const cntCode=(vt,cond)=>[vt,'int cont = 0;','for (int i = 0; i < v.Length; i++)','{','    if ('+cond+')','        cont = cont + 1;','}','Console.WriteLine(cont);'];
+function gMvm(){const v=[7,8,9],S=[],vt='{ 7, 8, 9 }';
+  S.push(bs(8,{},null,'Cria o vetor §notas§ de §double§.'));
+  S.push(bs(9,{},null,'Chama §Media(notas)§ passando só o nome do vetor.'));
+  S.push(bs(2,{v:vt,s:0},null,'Dentro do método, §v§ recebe o vetor. §s = 0§.'));
+  const s=loopSum(S,v,'s',3,4,{v:vt});
+  S.push(bs(5,{v:vt,s},null,'§return s / v.Length§ = '+s+' / 3 = **'+(s/3)+'**. O retorno é §double§.'));
+  S.push(bs(9,{},null,'O §WriteLine§ imprime a média devolvida.',[s/3]));return S;}
+
+function wBranch(d,box){
+  box.innerHTML='<div class="ctl"><label>'+d.label+' <b id="bv">'+d.start+'</b></label><input id="br" type="range" min="'+d.min+'" max="'+d.max+'" value="'+d.start+'"></div><pre class="trace" id="bc"></pre><div id="bo"></div>';
+  const up=()=>{const n=+$('br').value;$('bv').textContent=n;const r=d.fn(n);
+    $('bc').innerHTML=d.code(n).map((c,k)=>'<span class="cl '+(r.on.includes(k)?'on':'')+'">'+(hl(c)||'&nbsp;')+'</span>').join('');
+    $('bo').innerHTML='<div class="outp"><small>Saída</small>'+esc(r.out)+'</div><div class="tip">'+rd(r.note)+'</div>';};
+  box.oninput=up;up();}
+function wCmp(d,box){
+  box.innerHTML='<div class="ctl"><label>x = <b id="kx">5</b></label><input id="kr" type="range" min="0" max="10" value="5"></div><div id="ko"></div>';
+  const up=()=>{const x=+$('kr').value;$('kx').textContent=x;
+    const row=(t,v,c)=>'<div class="lrow"><code>'+esc(t)+'</code>'+(typeof v==='boolean'?'<span class="bdg '+(v?'t':'f')+'">'+v+'</span>':'<b>'+esc(v)+'</b>')+'<span class="note">'+esc(c)+'</span></div>';
+    $('ko').innerHTML=row('x == 5',x===5,'compara: é igual a 5?')+row('x != 5',x!==5,'compara: é diferente de 5?')+row('x = 5','x passa a valer 5','atribui, não compara nada')+row('x > 3 && x < 5',x>3&&x<5,'&& exige as duas condições')
+      +'<div class="tip">'+rd('Num §if§, use §==§ para comparar. Escrever §if (x = 5)§ com um só = é atribuição, não comparação.')+'</div>';};
+  box.oninput=up;up();}
+function wTypes(d,box){const O=[['20','int','idade'],['3.14','double','pi'],['"Ana"','string','nome'],['true','bool','ok'],['"20"','string','texto']];let s=0;
+  const D={int:'Número inteiro, sem casas decimais.',double:'Número com casas decimais.',string:'Texto, sempre entre aspas.',bool:'Só aceita true ou false.'};
+  const draw=()=>{const o=O[s];box.innerHTML='<div class="seg">'+O.map((x,n)=>'<button class="chip '+(n===s?'on':'')+'" data-n="'+n+'">'+esc(x[0])+'</button>').join('')+'</div><pre class="trace">'+hl(o[1]+' '+o[2]+' = '+o[0]+';')+'</pre><div class="tip">'+rd('O valor §'+o[0]+'§ é do tipo **'+o[1]+'**. '+D[o[1]]+(o[0]==='"20"'?' Mesmo parecendo número, entre aspas é texto.':''))+'</div>';};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;s=+b.dataset.n;draw();};draw();}
+function wParse(d,box){
+  box.innerHTML='<div class="ctl"><label>digitou <input id="ps" type="text" value="25" style="width:110px"></label></div><div id="po"></div>';
+  const up=()=>{const s=$('ps').value,ok=/^-?\d+$/.test(s.trim()),n=ok?parseInt(s,10):null;
+    const row=(c,r,t)=>'<div class="calcrow"><code>'+esc(c)+'</code><b>→ '+esc(r)+'</b><span class="note">'+esc(t)+'</span></div>';
+    $('po').innerHTML=row('string s = Console.ReadLine();','"'+s+'"','sempre texto')+row('s + 1','"'+s+'1"','texto + número junta')+(ok?row('int n = int.Parse(s);',n,'agora é número')+row('n + 1',n+1,'soma de verdade'):row('int.Parse(s)','erro (FormatException)','não é um inteiro'));};
+  box.oninput=up;up();}
+function wNew(d,box){let ty=0,n=3;const T=[['int','0'],['double','0.0'],['bool','false']];
+  const draw=()=>{const [t,dv]=T[ty];box.innerHTML='<div class="seg">'+T.map((x,k)=>'<button class="chip '+(k===ty?'on':'')+'" data-t="'+k+'">'+x[0]+'</button>').join('')+'</div><div class="ctl"><button class="btn ghost" data-a="m" '+(n<=1?'disabled':'')+'>−</button><span class="note">tamanho '+n+'</span><button class="btn ghost" data-a="p" '+(n>=8?'disabled':'')+'>+</button></div><pre class="trace">'+hl(t+'[] v = new '+t+'['+n+'];')+'</pre><div class="cells">'+[...Array(n)].map((_,k)=>'<div class="cell"><small>['+k+']</small>'+dv+'</div>').join('')+'</div><div class="tip">'+rd('Com §new§, todas as posições nascem com o valor padrão do tipo: **'+dv+'**. Os índices vão de 0 até '+(n-1)+'.')+'</div>';};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.t!==undefined)ty=+b.dataset.t;else if(b.dataset.a==='p')n++;else n--;draw();};draw();}
+function wPor(d,box){
+  box.innerHTML='<div class="ctl"><label>alunos <b id="pn">40</b></label><input id="pr" type="range" min="3" max="40" value="40"></div><div id="pv"></div>';
+  const up=()=>{const n=+$('pr').value;$('pn').textContent=n;
+    $('pv').innerHTML='<div class="vars"><span class="stat"><small>sem vetor</small><b>'+n+' variáveis</b></span><span class="stat"><small>com vetor</small><b>1 variável</b></span></div><pre class="trace">'+hl('double nota1, nota2, nota3, ... nota'+n+';\n// '+n+' nomes diferentes: nenhum for passa por todos')+'</pre><pre class="trace">'+hl('double[] notas = new double['+n+'];   // um nome só\nfor (int i = 0; i < notas.Length; i++)\n{\n    // o mesmo código serve para qualquer tamanho\n}')+'</pre>';};
+  box.oninput=up;up();}
+const W={step:wStep,vec:wVec,calc:wCalc,logic:wLogic,call:wCall,branch:wBranch,cmp:wCmp,types:wTypes,parse:wParse,new:wNew,por:wPor};
+
+/* ---------- conceitos: explicação + demonstração antes das questões ---------- */
+const RT=ti=>{const r=DATA.READ.find(x=>x.title===ti);return r?r.b:[];};
+const S1=(label,code,steps,vec)=>({w:'step',vec,variants:[{label,code,steps}]});
+const CON=[
+ {t:'cb',title:'Maiúsculas e minúsculas',q:[0],b:[['p','C# diferencia maiúsculas de minúsculas: `Idade` e `idade` são variáveis diferentes.'],['c','int idade = 20;\nint Idade = 30;   // outra variável, não a mesma'],['tip','Escreva o nome exatamente como foi declarado.']],
+  demo:S1('variáveis',['int idade = 20;','int Idade = 30;','Console.WriteLine(idade);','Console.WriteLine(Idade);'],gCase())},
+ {t:'cb',title:'Tipos de variável',q:[3,4],b:[['p','Cada tipo guarda um tipo de valor. A forma de declarar é `tipo nome = valor;`.'],['c','int idade = 20;          // número inteiro\ndouble nota = 7.5;       // número com casas decimais\nstring nome = "Ana";     // texto, entre aspas\nbool ok = true;          // verdadeiro ou falso'],['tip','Um valor entre aspas, como `"20"`, é texto e não inteiro.']],demo:{w:'types'}},
+ {t:'cb',title:'Juntando texto com número',q:[1],b:[['p','O `+` com texto junta em vez de somar, e o número vira texto.'],['c','Console.WriteLine("Ana tem " + 20);   // Ana tem 20\nConsole.WriteLine("5" + 3);           // 53 (vira texto)\nConsole.WriteLine(5 + 3);             // 8 (soma)']],demo:{w:'calc',rows:[4,5]}},
+ {t:'cb',title:'Atribuição e incremento',q:[7],b:[['p','`x = x + 5;` pega o valor atual, soma 5 e guarda de volta. `x++` soma 1.'],['c','int x = 10;\nx = x + 5;   // 15\nx++;         // 16\nConsole.WriteLine(x);   // 16']],
+  demo:S1('x',['int x = 10;','x = x + 5;','x++;','Console.WriteLine(x);'],gAtrib())},
+ {t:'cb',title:'Divisão de inteiros',q:[2,6],b:[['p','Dividir `int` por `int` dá `int`: a parte decimal some, mesmo que o resultado vá para um `double`.'],['c','Console.WriteLine(7 / 2);           // 3\ndouble x = 7 / 2;                   // 3 (a divisão já deu 3)\nConsole.WriteLine((double)7 / 2);   // 3.5'],['tip','Para ter casas decimais, converta um dos lados com `(double)`.']],demo:{w:'calc',rows:[0,2,3]}},
+ {t:'cb',title:'Resto da divisão (%)',q:[9],b:[['p','O `%` devolve o resto da divisão.'],['c','Console.WriteLine(10 % 3);   // 1  (10 = 3 × 3 + 1)\nConsole.WriteLine(10 % 2);   // 0  (resto zero: é par)'],['tip','`% 2 == 0` testa se um número é par.']],demo:{w:'calc',rows:[1]}},
+ {t:'cb',title:'Lendo do teclado',q:[5,8],b:[['p','`Console.ReadLine()` sempre devolve texto. Para usar como número, converta com `int.Parse`.'],['c','string s = Console.ReadLine();            // "25" (texto)\nint n = int.Parse(Console.ReadLine());   // 25 (número)']],demo:{w:'parse'}},
+ {t:'ct',title:'Operadores: =, ==, != e &&',q:[10,14],b:[['ul',['`=` atribui um valor.','`==` compara se é igual.','`!=` compara se é diferente.','`&&` exige as duas condições.','`||` exige pelo menos uma.']],['c','int x = 5;\nx = 7;            // atribui: x passa a valer 7\nif (x == 7) { }   // compara: x é igual a 7?'],['tip','Dentro do `if`, compare com `==`. Um `=` só é atribuição.']],demo:{w:'cmp'}},
+ {t:'ct',title:'Juntando condições: && e ||',q:[12,13],b:[['p','`&&` exige as duas condições verdadeiras. `||` exige pelo menos uma.'],['c','int x = 5;\nif (x > 3 && x < 5) { }   // true && false = false\nif (x > 3 || x < 2) { }   // true || false = true']],demo:{w:'logic'}},
+ {t:'ct',title:'if e else',q:[11,19],b:[['c','int n = 10;\nif (n > 5)\n{\n    Console.WriteLine("maior");   // roda se for verdadeiro\n}\nelse\n{\n    Console.WriteLine("menor");   // roda se for falso\n}'],['tip','O `else` roda quando a condição do `if` é falsa.']],
+  demo:{w:'branch',label:'n =',min:0,max:10,start:10,code:n=>['int n = '+n+';','if (n > 5)','{','    Console.WriteLine("maior");','}','else','{','    Console.WriteLine("menor");','}'],
+   fn:n=>n>5?{on:[1,3],out:'maior',note:'§n > 5§ é **verdadeiro** ('+n+' > 5): entra no §if§ e o §else§ é ignorado.'}:{on:[1,5,7],out:'menor',note:'§n > 5§ é **falso** ('+n+' > 5): pula o §if§ e roda o §else§.'}}},
+ {t:'ct',title:'else if: mais de dois caminhos',q:[18],b:[['p','Use `else if` para testar outra condição quando a anterior foi falsa.'],['c','int nota = 7;\nif (nota >= 9) { Console.WriteLine("A"); }\nelse if (nota >= 6) { Console.WriteLine("B"); }   // só testa se o if foi falso\nelse { Console.WriteLine("C"); }']],
+  demo:{w:'branch',label:'nota =',min:0,max:10,start:7,code:n=>['int nota = '+n+';','if (nota >= 9) { Console.WriteLine("A"); }','else if (nota >= 6) { Console.WriteLine("B"); }','else { Console.WriteLine("C"); }'],
+   fn:n=>n>=9?{on:[1],out:'A',note:'§nota >= 9§ é verdadeiro: imprime A e **ignora o resto**.'}:n>=6?{on:[1,2],out:'B',note:'§nota >= 9§ é falso, então testa o §else if§: §nota >= 6§ é verdadeiro. Imprime B.'}:{on:[1,2,3],out:'C',note:'As duas condições foram falsas, então roda o §else§: C.'}}},
+ {t:'ct',title:'O laço for',q:[15],b:[['p','O `for` tem três partes: o começo (`int i = 1`), a condição (`i <= 3`) e o passo (`i++`).'],['c','for (int i = 1; i <= 3; i++)   // 1 2 3\n{\n    Console.Write(i + " ");\n}']],
+  demo:S1('for',['for (int i = 1; i <= 3; i++)','{','    Console.Write(i + " ");','}'],gFor())},
+ {t:'ct',title:'O laço while',q:[16,17],b:[['p','O `while` repete enquanto a condição for verdadeira.'],['c','int i = 0;\nwhile (i < 3)\n{\n    Console.WriteLine(i);   // 0 1 2\n    i++;                    // sem isto o laço nunca termina\n}'],['tip','Sem o `i++`, o `i` nunca muda e o laço é infinito.']],
+  demo:{w:'step',variants:[{label:'Com i++',code:['int i = 0;','while (i < 3)','{','    Console.WriteLine(i);','    i++;','}'],steps:gWh(false)},{label:'Sem i++ (infinito)',code:['int i = 0;','while (i < 3)','{','    Console.WriteLine(i);','    // sem i++: nada muda','}'],steps:gWh(true)}]}},
+ {t:'mt',title:'Anatomia de um método',q:[20,64,28,24],b:[['p','Todo método tem tipo de retorno, nome, parâmetros e (se não for `void`) um `return`:'],['c','int Dobro(int n)\n{\n    return n * 2;\n}\n\nint r = Dobro(5);   // 10'],['ul',['`int` antes do nome: o **tipo de retorno**.','`Dobro`: o **nome** do método.','`(int n)`: o **parâmetro**.','`return n * 2;`: o **valor devolvido**.']],['tip','Parâmetro é o nome na declaração. Argumento é o valor passado na chamada (o `5`).']],demo:{w:'call',tips:[0]}},
+ {t:'mt',title:'return e tipo de retorno',q:[26,27,25,75],b:[['p','Um método com tipo de retorno `int` precisa devolver um `int` com `return`.'],['c','int Soma(int a, int b)\n{\n    return a + b;\n}\n\nConsole.WriteLine(Soma(2, 3) * 2);   // 5 * 2 = 10'],['tip','O tipo de retorno é a primeira palavra, antes do nome: `double Media(...)` devolve `double`.']],demo:{w:'call',tips:[0]}},
+ {t:'mt',title:'Método void',q:[23,22,29],b:[['p','Um método `void` não devolve nada, então não pode ficar do lado direito de uma atribuição.'],['c','void Mostrar(int n)\n{\n    Console.WriteLine(n + 1);\n}\n\nMostrar(4);                // imprime 5\n// int x = Mostrar(4);     // erro: void não devolve valor']],
+  demo:S1('Mostrar',['void Mostrar(int n)','{','    Console.WriteLine(n + 1);','}','','Mostrar(4);','// int x = Mostrar(4);   // erro'],gVoid())},
+ {t:'mt',title:'Um método chamando outro',q:[21],b:[['c','int Dobro(int n) { return n * 2; }\nint Quadruplo(int n) { return Dobro(Dobro(n)); }\n\nQuadruplo(3);   // Dobro(Dobro(3)) = Dobro(6) = 12'],['tip','O de dentro resolve primeiro.']],demo:{w:'call',tips:[1]}},
+ {t:'por',title:'Por que usar vetores',q:[46],b:RT('O problema de hoje'),demo:{w:'por'}},
+ {t:'ind',title:'O que é um vetor e o índice',q:[47,40,38,41,48,50],b:[...RT('A ideia do vetor'),...RT('O índice começa em ZERO')],demo:{w:'vec'}},
+ {t:'ind',title:'Criando um vetor',q:[39,42],b:RT('Criando e preenchendo um vetor'),demo:{w:'new'}},
+ {t:'len',title:'Length e o último índice',q:[37,51,52,49,53,67,44],b:RT('Descobrindo o tamanho'),demo:{w:'vec'}},
+ {t:'per',title:'Percorrendo com for',q:[55,68,69,81],b:RT('O laço e o vetor'),
+  demo:S1('for',['int[] v = { 10, 20, 30 };','for (int i = 0; i < v.Length; i++)','{','    Console.WriteLine(v[i]);','}'],gPer(),[10,20,30])},
+ {t:'per',title:'Por que menor e não menor ou igual',q:[54,43,56],b:RT('Por que menor?'),demo:{w:'vec'}},
+ {t:'som',title:'Somando os elementos',q:[57,58,70,45,31,77],b:RT('Somando tudo'),
+  demo:S1('soma',['int[] v = { 10, 20, 30, 40 };','int soma = 0;','for (int i = 0; i < v.Length; i++)','{','    soma = soma + v[i];','}','Console.WriteLine(soma);'],gSom(),[10,20,30,40])},
+ {t:'som',title:'Calculando a média',q:[59,71],b:RT('Calculando a média'),
+  demo:S1('média',['int[] v = { 10, 20, 30, 40 };','int soma = 0;','for (int i = 0; i < v.Length; i++)','{','    soma = soma + v[i];','}','double media = (double)soma / v.Length;','Console.WriteLine(media);'],gMed(),[10,20,30,40])},
+ {t:'mm',title:'Achando o maior',q:[60,61,32,33,78],b:RT('Achando o maior'),demo:S1('maior',mxCode('int[] v = { 3, 9, 2, 7 };','maior','>'),gMx([3,9,2,7],'maior',true),[3,9,2,7])},
+ {t:'mm',title:'Achando o menor',q:[72],b:RT('Achando o menor'),demo:S1('menor',mxCode('int[] v = { 8, 3, 5 };','menor','<'),gMx([8,3,5],'menor',false),[8,3,5])},
+ {t:'bus',title:'Procurando um valor (flag)',q:[62,63,73,36,79],b:RT('Procurando um valor'),demo:{w:'step',vec:[3,9,2,7],variants:[{label:'procurado = 2',code:busCode(2),steps:gBus(2)},{label:'procurado = 5',code:busCode(5),steps:gBus(5)}]}},
+ {t:'bus',title:'Contando ocorrências',q:[74,30,35],b:[...RT('Contando ocorrências'),...RT('Contando com condição')],
+  demo:{w:'step',variants:[{label:'valor == 2',vec:[2,5,2,2],code:cntCode('int[] v = { 2, 5, 2, 2 };','v[i] == 2'),steps:gCnt([2,5,2,2],x=>[x+' == 2',x===2])},{label:'pares',vec:[3,4,7,10,12],code:cntCode('int[] v = { 3, 4, 7, 10, 12 };','v[i] % 2 == 0'),steps:gCnt([3,4,7,10,12],x=>[x+' % 2 == 0 (resto '+(x%2)+')',x%2===0])}]}},
+ {t:'tr',title:'Trocando dois valores',q:[34],b:RT('Trocando dois valores'),demo:S1('troca',['int a = 3;','int b = 8;','int aux = a;','a = b;','b = aux;','Console.WriteLine(a + " " + b);'],gTr())},
+ {t:'mv',title:'Passando o vetor para um método',q:[65,76,82],b:RT('Passando o vetor inteiro'),demo:S1('Somar',['int Somar(int[] v)','{','    int s = 0;','    for (int i = 0; i < v.Length; i++)','        s = s + v[i];','    return s;','}','','int[] numeros = { 4, 5, 6 };','Console.WriteLine(Somar(numeros));'],gMv(),[4,5,6])},
+ {t:'mv',title:'O método da média',q:[66,80],b:RT('O método da média'),demo:S1('Media',['double Media(double[] v)','{','    double s = 0;','    for (int i = 0; i < v.Length; i++)','        s = s + v[i];','    return s / v.Length;','}','','double[] notas = { 7.0, 8.0, 9.0 };','Console.WriteLine(Media(notas));'],gMvm(),[7,8,9])},
+];
+
+/* ---------- estado ---------- */
+let Q=[],idx=0,log=[],answered=false;
+let picked=[],pool=[],selL=null,pairL=[],pairR=[],order=[],R=[];
+function setHead(sub,p){$('sub').textContent=sub;$('barfill').style.width=p+'%';}
+function foot(h){$('foot').innerHTML=h;}
+function daysLeft(){const n=new Date(),t=new Date(n.getFullYear(),11,4);return Math.round((t-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/86400000);}
+const isStudy=q=>q.k==='read'||q.k==='demo';
+const isInfo=q=>isStudy(q)||q.k==='practice'||q.k==='howto';
+const back=()=>idx>0?'<button class="btn ghost" id="bk">Voltar</button>':'';
+function wireBack(){const b=$('bk');if(b)b.onclick=()=>{idx--;show();};}
+function okAt(q,n){const p=picked[n];if(p.t===q.l[n])return true;const g=(q.sw||[]).find(g=>g.includes(n));return !!g&&g.some(k=>q.l[k]===p.t);}
+
+/* ---------- telas ---------- */
+function intro(){
+  const d=daysLeft();
+  setHead('Prova de sexta (04/12)',0);
+  $('card').innerHTML=`<div class="tags"><span class="tag">Unidade II + Vetores em C#</span></div>
+   <h1>Como funciona</h1>
+   <p>${d>0?`Faltam ${d} dia${d>1?'s':''} para a prova. `:(d===0?'A prova é hoje. ':'')}Este material junta a Unidade II e os vetores em C#. Primeiro você estuda, depois pratica.</p>
+   <ul class="how">
+     <li><b>Cada assunto novo</b> vem com uma explicação, um exemplo de código e uma demonstração em que você mexe, logo antes das questões sobre ele.</li>
+     <li><b>${DATA.QS.length} questões</b> de só três formatos: marcar, relacionar colunas e montar o código.</li>
+     <li><b>Sem pontos e sem cronômetro.</b> Se errar, aparece o jeito certo com a explicação.</li>
+   </ul>
+   <div class="tip">Se errar uma questão, aparece o jeito certo de funcionar com a explicação.</div>`;
+  foot(`<button class="btn" id="go">Começar o estudo</button>`);
+  $('go').onclick=()=>start();
+}
+function start(subset){
+  Q=[];
+  CON.forEach(c=>{const qs=c.q.map(n=>DATA.QS.find(x=>x.id==='q'+n)).filter(q=>q&&(!subset||subset.includes(q.id)));
+    if(!qs.length)return;
+    Q.push({k:'concept',t:c.t,c});
+    [...shuffle(qs.filter(q=>q.k!=='build')),...qs.filter(q=>q.k==='build')].forEach(q=>Q.push(q));});
+  idx=0;log=[];show();
+}
+function show(){
+  answered=false;window.scrollTo({top:0});
+  const q=Q[idx];
+  setHead(`${TN[q.t]} · ${idx+1} de ${Q.length}`,idx/Q.length*100);
+  if(q.k==='concept')return showConcept(q.c);
+  ({tf:showMC,mc:showMC,pred:showMC,fill:showMC,match:showMatch,build:showBuild})[q.k](q);
+}
+function head(q){ return `<div class="tags"><span class="tag">${esc(TN[q.t])}</span><span class="tag type">${esc(KN[q.k])}</span></div>`; }
+function codeBlock(q){ return q.code&&typeof q.code==='string'?`<pre>${hl(q.code)}</pre>`:''; }
+
+/* marcar / prever / completar / certo-errado */
+function showMC(q){
+  let opts;
+  if(q.k==='tf') opts=[{t:'Verdadeiro',i:0,l:'V'},{t:'Falso',i:1,l:'F'}];
+  else opts=shuffle(q.o.map((t,i)=>({t,i}))).map((x,n)=>({...x,l:'ABCD'[n]}));
+  $('card').innerHTML=`${head(q)}<h2>${rich(q.p)}</h2>${codeBlock(q)}
+   <div class="opts" id="opts">${opts.map((x,n)=>`<button class="opt ${q.mono?'mono':''}" data-n="${n}"><span class="l">${x.l}</span><span class="tx">${rich(x.t)}</span></button>`).join('')}</div><div id="fb"></div>`;
+  foot('');
+  $('opts').onclick=e=>{
+    const b=e.target.closest('.opt'); if(!b||answered)return;
+    const n=+b.dataset.n, ok=opts[n].i===q.c;
+    document.querySelectorAll('.opt').forEach((el,k)=>{el.disabled=true; if(opts[k].i===q.c)el.classList.add('ok');});
+    if(!ok)b.classList.add('bad');
+    const right=opts.find(x=>x.i===q.c).l;
+    settle(q,ok,ok?`<p style="margin:0">${rich(q.e)}</p>`:`<b class="t">A resposta certa é a ${right}.</b>${rich(q.e)}`);
+  };
+}
+
+/* associar */
+function showMatch(q){
+  const n=q.pairs.length;
+  R=shuffle([...Array(n).keys()]);   // R[r] = índice original do item da direita
+  pairL=Array(n).fill(null); pairR=Array(n).fill(null); order=[]; selL=null;
+  $('card').innerHTML=`${head(q)}<h2>${rich(q.p)}</h2><div class="mgrid" id="mg"></div><p class="hint">Toque à esquerda e depois no par à direita. Toque de novo para desfazer.</p><div id="fb"></div>`;
+  renderMatch(q);
+}
+function renderMatch(q,res){
+  const n=q.pairs.length, num=(k,side)=>{const p=order.findIndex(o=>side==='l'?o.l===k:o.r===k);return p>=0?p+1:0;};
+  let h='';
+  for(let r=0;r<n;r++){
+    const l=r, cl=pairL[l], cr=pairR[r];
+    const lok=res&&cl!==null&&R[cl]===l, rok=res&&cr!==null&&R[r]===cr;
+    h+=`<button class="mi code ${selL===l?'sel':''} ${cl!==null?(res?(lok?'paired':'bad'):'paired'):''}" data-s="l" data-n="${l}" ${res?'disabled':''}>${cl!==null?`<span class="n">${num(l,'l')}</span>`:''}<span>${esc(q.pairs[l][0])}</span></button>`;
+    h+=`<button class="mi ${cr!==null?(res?(rok?'paired':'bad'):'paired'):''}" data-s="r" data-n="${r}" ${res?'disabled':''}>${cr!==null?`<span class="n">${num(r,'r')}</span>`:''}<span>${esc(q.pairs[R[r]][1])}</span></button>`;
+  }
+  $('mg').innerHTML=h;
+  if(res)return;
+  $('mg').onclick=e=>{
+    const b=e.target.closest('.mi'); if(!b)return; const k=+b.dataset.n;
+    if(b.dataset.s==='l'){
+      if(pairL[k]!==null){ const r=pairL[k]; pairL[k]=null; pairR[r]=null; order=order.filter(o=>o.l!==k); }
+      else selL=(selL===k?null:k);
+    } else {
+      if(pairR[k]!==null){ const l=pairR[k]; pairR[k]=null; pairL[l]=null; order=order.filter(o=>o.r!==k); }
+      else if(selL!==null){ pairL[selL]=k; pairR[k]=selL; order.push({l:selL,r:k}); selL=null; }
+    }
+    renderMatch(q); matchFoot(q);
+  };
+  matchFoot(q);
+}
+function matchFoot(q){
+  const all=order.length===q.pairs.length;
+  foot(`<button class="btn ghost" id="clr">Limpar</button><button class="btn" id="chk" ${all?'':'disabled'}>Conferir</button>`);
+  $('clr').onclick=()=>{pairL=pairL.map(()=>null);pairR=pairR.map(()=>null);order=[];selL=null;renderMatch(q);};
+  $('chk').onclick=()=>{
+    const ok=order.every(o=>R[o.r]===o.l);
+    renderMatch(q,true);
+    const lines=q.pairs.map(p=>`<li><code>${esc(p[0])}</code> → ${esc(p[1])}</li>`).join('');
+    settle(q,ok,ok?`<p style="margin:0">Todas as ligações estão certas. ${rich(q.e)}</p>`:`<b class="t">Estas são as ligações certas.</b><ul class="mapl">${lines}</ul><p>${rich(q.e)}</p>`);
+  };
+}
+
+/* montar o código */
+function showBuild(q){
+  pool=shuffle(q.l.map((t,i)=>({t,i})));
+  let g=0; while(pool.every((x,k)=>x.t===q.l[k])&&g++<10)pool=shuffle(pool);
+  picked=[];
+  $('card').innerHTML=`${head(q)}<h2>${rich(q.p)}</h2><div class="build" id="build"></div><div class="pool" id="pool"></div><p class="hint">Toque nos blocos abaixo, na ordem certa. Toque num bloco já montado para tirá-lo.</p><div id="fb"></div>`;
+  renderBuild(q);
+}
+function renderBuild(q,res){
+  $('build').innerHTML=picked.length?picked.map((p,n)=>`<button class="slot ${res?(okAt(q,n)?'ok':'bad'):''}" data-n="${n}" ${res?'disabled':''}><span class="n">${n+1}</span><pre>${hl(p.t)}</pre></button>`).join(''):`<div class="empty">Toque nos blocos abaixo, na ordem certa</div>`;
+  $('pool').innerHTML=pool.map((p,n)=>`<button class="pick ${picked.includes(p)?'used':''}" data-n="${n}" ${res?'disabled':''}><pre>${hl(p.t)}</pre></button>`).join('');
+  if(res)return;
+  $('build').onclick=e=>{const s=e.target.closest('.slot'); if(!s)return; picked.splice(+s.dataset.n,1); renderBuild(q);};
+  $('pool').onclick=e=>{const s=e.target.closest('.pick'); if(!s)return; const p=pool[+s.dataset.n]; if(!picked.includes(p)){picked.push(p); renderBuild(q);}};
+  foot(`<button class="btn ghost" id="clr">Limpar</button><button class="btn" id="chk" ${picked.length===q.l.length?'':'disabled'}>Conferir</button>`);
+  $('clr').onclick=()=>{picked=[];renderBuild(q)};
+  $('chk').onclick=()=>{
+    const ok=picked.every((p,n)=>okAt(q,n));
+    renderBuild(q,true);
+    settle(q,ok,ok?`<b class="t" style="font-size:inherit;display:inline">Montou certo!</b><p>${rich(q.e)}</p>`:`<b class="t">A ordem não está certa.</b>As linhas em vermelho ficaram no lugar errado. Veja como deve funcionar:<pre>${hl(q.l.join('\n'))}</pre><p>${rich(q.e)}</p>`);
+  };
+}
+
+
+function showConcept(c){
+  const body=c.b.map(([k,x])=>k==='p'?`<p>${rich(x)}</p>`:k==='c'?`<pre>${hl(x)}</pre>`:k==='tip'?`<div class="tip">${rich(x)}</div>`:`<ul class="how">${x.map(i=>`<li>${rich(i)}</li>`).join('')}</ul>`).join('');
+  $('card').innerHTML=`<div class="tags"><span class="tag">${esc(TN[c.t])}</span><span class="tag type">Explicação + demonstração</span></div><h2>${esc(c.title)}</h2>${body}<h3 class="dmt">Veja funcionando</h3><div class="dm" id="dm"></div>`;
+  W[c.demo.w](c.demo,$('dm'));
+  foot(`<button class="btn" id="next">Ir às questões</button>`);$('next').onclick=next;
+}
+function showRead(q){
+  const body=q.b.map(([k,x])=>k==='p'?`<p>${rich(x)}</p>`:k==='c'?`<pre>${hl(x)}</pre>`:k==='tip'?`<div class="tip">${rich(x)}</div>`:`<ul class="how">${x.map(i=>`<li>${rich(i)}</li>`).join('')}</ul>`).join('');
+  $('card').innerHTML=`<div class="tags"><span class="tag">${esc(TN[q.t])}</span><span class="tag type">Leitura</span></div><h2>${esc(q.title)}</h2>${body}`;
+  foot(back()+`<button class="btn" id="next">Entendi, continuar</button>`);wireBack();$('next').onclick=next;
+}
+function showDemo(q){
+  $('card').innerHTML=`<div class="tags"><span class="tag">${esc(TN[q.t])}</span><span class="tag type">Demonstração</span></div><h2>${esc(q.title)}</h2><p>${rd(q.intro)}</p><div class="dm" id="dm"></div>`;
+  W[q.w](q,$('dm'));
+  foot(back()+`<button class="btn" id="next">Continuar</button>`);wireBack();$('next').onclick=next;
+}
+function showPractice(q){
+  const codes=[],tips=[];
+  DATA.READ.filter(r=>r.t===q.t).forEach(r=>r.b.forEach(([k,x])=>{if(k==='c')codes.push(x);if(k==='tip')tips.push(x);}));
+  $('card').innerHTML=`<div class="tags"><span class="tag">${esc(TN[q.t])}</span><span class="tag type">Antes de responder</span></div><h2>Relembre antes de praticar</h2>
+   <p>Vêm ${q.n} questão(ões) sobre este tema. Estes são os exemplos e as regras que você vai usar:</p>
+   ${codes.slice(0,2).map(c=>`<pre>${hl(c)}</pre>`).join('')}
+   ${tips.length?`<ul class="how">${tips.map(x=>`<li>${rich(x)}</li>`).join('')}</ul>`:''}`;
+  foot(back()+`<button class="btn" id="next">Começar as questões</button>`);wireBack();$('next').onclick=next;
+}
+function showHowto(q){
+  const h=HOWTO[q.f];
+  $('card').innerHTML=`<div class="tags"><span class="tag">Novo formato</span><span class="tag type">${esc(KN[q.f==='mc'?'mc':q.f])}</span></div><h2>${esc(h.h)}</h2><p>${rich(h.p)}</p><pre>${hl(h.c)}</pre><div class="tip">${rich(h.tip)}</div>`;
+  foot(back()+`<button class="btn" id="next">Entendi, ir à questão</button>`);wireBack();$('next').onclick=next;
+}
+function settle(q,ok,body){
+  answered=true;log.push({id:q.id,t:q.t,k:q.k,ok});
+  const last=idx===Q.length-1;
+  $('fb').innerHTML=ok?`<div class="fb ok"><div class="fbh"><b>Isso!</b></div>${body}</div>`:`<div class="fb bad">${body}</div>`;
+  foot(`<button class="btn ${ok?'green':''}" id="next">${last?'Ver resultado':'Continuar'}</button>`);
+  $('next').onclick=next;
+  $('fb').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function next(){idx++;idx<Q.length?show():result();}
+
+/* ---------- resultado ---------- */
+function result(){
+  window.scrollTo({top:0});
+  const total=log.length,hits=log.filter(l=>l.ok).length,pct=total?Math.round(hits/total*100):0;
+  const by={};log.forEach(l=>{by[l.t]=by[l.t]||{ok:0,n:0};by[l.t].n++;if(l.ok)by[l.t].ok++;});
+  const weakK=ORDER.filter(k=>by[k]&&by[k].ok/by[k].n<0.7);
+  const weakTxt=weakK.map(k=>TN[k]).join('; '),d=daysLeft(),missed=log.filter(l=>!l.ok);
+  const partial=total<DATA.QS.length;
+  let cls,title,msg,plan=[];
+  if(partial){
+    cls=pct>=90?'go':pct>=60?'mid':'low';
+    title=pct>=90?'Erros corrigidos':'Ainda há erros nesses pontos';
+    msg=pct>=90?'Você acertou quase tudo o que tinha errado. Faça uma revisão completa para confirmar.':'Revise o estudo desses temas e tente de novo em seguida.';
+  }else if(pct>=85){
+    cls='go';title='Você está bem preparado';msg=`Acertou ${hits} de ${total} (${pct}%). Não precisa estudar do zero. Falta só manter o ritmo.`;
+    plan=['Releia as explicações das questões que errou, se houver.',d>2?'Faça mais uma rodada em outro dia para confirmar.':'Faça só uma última rodada nos erros antes da prova.','Na véspera, só escreva no papel um código de soma e um de busca.'];
+  }else if(pct>=60){
+    cls='mid';title='Falta pouco: estude os pontos fracos e refaça';msg=`Acertou ${hits} de ${total} (${pct}%). Você domina a base, mas ainda erra detalhes que custam pontos na prova.`;
+    plan=[weakTxt?`Estude primeiro: ${weakTxt}.`:'Releia as explicações dos erros.','Escreva à mão os códigos das questões de montar que errou, sem olhar.','Depois refaça as questões (a ordem muda). Meta: 85% ou mais antes de sexta.'];
+  }else{
+    cls='low';title='Estude mais antes de refazer';msg=`Acertou ${hits} de ${total} (${pct}%). Refazer agora só gera chute. Volte ao estudo primeiro.`;
+    plan=[weakTxt?`Revise com calma: ${weakTxt}.`:'Refaça o estudo desde o começo.','Digite os exemplos no editor e rode para ver a saída de cada um.',d>2?'Refaça as questões em 1 ou 2 dias e compare a nota.':'Refaça hoje, só depois de estudar, e foque nos erros.'];
+  }
+  setHead('Resultado da revisão',100);
+  const rows=ORDER.filter(k=>by[k]).map(k=>{const r=by[k].ok/by[k].n*100,col=r>=70?'var(--ok)':r>=40?'var(--gold)':'var(--bad)';
+    return `<div class="tp"><div class="row"><span>${esc(TN[k])}</span><span>${by[k].ok}/${by[k].n}</span></div><div class="meter"><i style="width:${r}%;background:${col}"></i></div></div>`}).join('');
+  $('card').innerHTML=`<div class="tags"><span class="tag">Resultado</span></div>
+   <div class="big">${pct}%</div>
+   <div class="stats"><div class="stat"><b>${hits}/${total}</b>acertos</div><div class="stat"><b>${total-hits}</b>erros</div></div>
+   <div class="verdict ${cls}"><b>${title}</b>${msg}</div>
+   ${plan.length?`<p><b>O que fazer até sexta:</b></p><ol class="sched">${plan.map(p=>`<li>${rich(p)}</li>`).join('')}</ol>`:''}
+   <p style="margin-top:18px"><b>Desempenho por tema</b></p><div class="topics">${rows}</div>
+   <div class="tip">${missed.length?`Você errou ${missed.length} questão(ões). Use “Refazer só os erros” para treinar exatamente elas.`:'Nenhum erro. Para confirmar, refaça com as questões em outra ordem.'}</div>
+   `;
+  foot(`${missed.length?`<button class="btn ghost" id="again2">Refazer só os erros</button>`:''}<button class="btn" id="again">Refazer tudo</button>`);
+  $('again').onclick=()=>start();
+  if(missed.length)$('again2').onclick=()=>start(missed.map(m=>m.id));
+}
+intro();
+</script></body></html>
